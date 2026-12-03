@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>shot map</title>
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#000}
+canvas{display:block;width:1280px;height:720px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>window.__LR_TEST = true;</script>
+<script src="../game/game/art/art.js"></script>
+<script src="../game/game/levels.js"></script>
+<script src="../game/game/game.js"></script>
+<script>
+(function () {
+  // 關掉 HUD / 操作提示 / 教學 / 面板 / 聲音圖示
+  var NOP = function () { return 0; };
+  ['drawHud', 'drawKeyLine', 'drawSoundIcon', 'drawTutorial', 'drawTutSummary', 'drawPausePanel', 'drawCtrlPanel', 'drawItemNotice'].forEach(function (n) { Art[n] = NOP; });
+
+  var cv = document.getElementById('c'), c = cv.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(1280 * dpr); cv.height = Math.round(720 * dpr);
+
+  newGame();
+  T.off = true;
+  var l, i;
+  for (l = 0; l < 7; l++) G.opened[l] = true;           // 第 1~7 關開放, 第 8 關仍封印
+  CLS_LIST.forEach(function (k) { G.recruited[k] = true; });
+  G.repaired[0] = [true, true, true]; G.repaired[1] = [true, true, false]; G.repaired[2] = [true, false, false];
+  G.repaired[3] = [true, true, false]; G.repaired[4] = [true, false, false];
+  G.slots[0] = ['gear', 'bagWood']; G.slots[1] = ['bagStone', null]; G.slots[2] = ['glove', 'horn']; G.slots[3] = ['gear', null]; G.slots[4] = ['coreLamp', null];
+  G.stock = { wood: 86, stone: 142, crystal: 57, core: 12 };
+  G.mapSel = -1;                                         // 不畫選取框
+
+  // 前 5 關做假的過關紀錄: 角色沿起點 → 終點跑, 每秒掉一顆素材(縮圖回放與素材飛行用)
+  var KS = ['wood', 'stone', 'crystal', 'wood', 'stone', 'core'];
+  var CL = ['sword', 'hunter', 'bomber', 'sword', 'hunter'];
+  for (l = 0; l < 5; l++) {
+    startRun(l, CL[l]);
+    var N = 720, L = R.L;
+    for (i = 1; i <= N; i++) {
+      var u = i / N;
+      R.p.x = L.start.x + (L.goal.x - L.start.x) * u;
+      R.p.y = L.start.y + (L.goal.y - L.start.y) * u;
+      R.p.pose = 'run'; R.p.poseT = i / 60; R.p.facing = 1; R.f = i;
+      if (i % 60 === 0) R.events.push({ f: i, kind: KS[(i / 60 + l) % KS.length], src: 'pick', n: 1, x: R.p.x, y: R.p.y });
+      R.frames.push(snap());
+    }
+    G.rec[l] = { frames: R.frames, events: R.events, N: N, cls: R.cls, ver: G.repairVer[l], goal: { x: L.goal.x, y: L.goal.y }, pickF: {}, chestF: -1,
+      marks: R.events.map(function (e) { return { p: e.f / N, kind: e.kind }; }) };
+    G.rp[l] = { pos: l * 97, cursor: 0 };
+    while (G.rp[l].cursor < G.rec[l].events.length && G.rec[l].events[G.rp[l].cursor].f <= G.rp[l].pos) G.rp[l].cursor++;
+  }
+  R = null; SOL = null; G.screen = 'map'; G.paused = false; G.flights = [];
+
+  var last = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = last ? Math.min((ts - last) / 1000, 1 / 30) : 0; last = ts;
+    G.t += dt;
+    advanceReplays(dt); updateFlights(dt);
+    c.setTransform(cv.width / 1280, 0, 0, cv.height / 720, 0, 0);
+    c.clearRect(0, 0, 1280, 720);
+    renderMap(c);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

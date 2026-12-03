@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>shot level</title>
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#000}
+canvas{display:block;width:1280px;height:720px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>window.__LR_TEST = true;</script>
+<script src="../game/game/art/art.js"></script>
+<script src="../game/game/levels.js"></script>
+<script src="../game/game/game.js"></script>
+<script>
+(function () {
+  // 關掉 HUD / 提示 / 教學 / 面板 / 聲音圖示
+  var NOP = function () { return 0; };
+  ['drawHud', 'drawKeyLine', 'drawSoundIcon', 'drawTutorial', 'drawTutSummary', 'drawPausePanel', 'drawCtrlPanel',
+   'drawItemNotice', 'drawGoalPrompt', 'drawPopup', 'drawChainText'].forEach(function (n) { Art[n] = NOP; });
+
+  var LV = 4;                       // 第 5 關 吊橋峽谷(中段、高崖主題)
+  var cv = document.getElementById('c'), c = cv.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(1280 * dpr); cv.height = Math.round(720 * dpr);
+
+  newGame();
+  T.off = true;                     // 跳過新手教學
+  G.repaired[LV] = [true, true, true];   // 三處工程都修好
+  startRun(LV, 'sword');
+  G.paused = false;
+  // 主角放到關卡中段的地面上
+  var px = 13 * TS + 20;
+  var gt = groundTopFrom(px, 300);
+  R.p.x = px; R.p.y = gt - PH / 2; R.p.facing = 1; R.p.onGround = true;
+  R.lastSnap = snap();              // 定格: 怪物停在出生位置, 素材 / 旗子照 G.t 做待機動態
+
+  var last = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = last ? Math.min((ts - last) / 1000, 1 / 30) : 0; last = ts;
+    G.t += dt;
+    c.setTransform(cv.width / 1280, 0, 0, cv.height / 720, 0, 0);
+    c.clearRect(0, 0, 1280, 720);
+    drawScene(c, { L: R.L, rep: R.rep, S: R.lastSnap, mode: 'live', taken: function (id) { return R.taken[id] !== undefined; }, chestOpen: R.chestOpen,
+      fog: function (i) { return R.rep[i] ? -1 : 0; }, build: function () { return 0.6; }, noRings: true });
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

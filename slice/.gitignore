@@ -1,0 +1,9 @@
+pages/
+mockup/[ABC]-*.png
+mockup/edit*-*.png
+replace/*.png
+hud/hud-*.png
+assets/options/
+anims/options/
+adjust/
+*.tmp.png

@@ -1,7 +1,7 @@
-stage: polish(打磨)
+stage: slice(垂直切片)
 rounds: 探索 2, 深掘 3, 打磨 6
-current: polish
-status: 等待試玩回饋
+current: slice
+status: 垂直切片: 截主場景
 log:
 - 2026-11-16 建立專案, 玩法寫入 idea.md
 - 2026-11-16 探索第1輪設計完成, 3 款: game-a, game-b, game-c
@@ -29,3 +29,4 @@ log:
 - 2026-11-24 打磨第5輪設計完成, 1 款: game
 - 2026-11-24 打磨第5輪檢討假設完成, 選擇: continue
 - 2026-11-24 打磨第6輪設計完成, 1 款: game
+- 2026-12-03 進入垂直切片, 複製打磨版遊戲到 slice/game

@@ -1,7 +1,7 @@
 stage: slice(垂直切片)
 rounds: 探索 2, 深掘 3, 打磨 6
 current: slice
-status: 垂直切片: 截主場景
+status: 垂直切片: 等使用者挑示意圖
 log:
 - 2026-11-16 建立專案, 玩法寫入 idea.md
 - 2026-11-16 探索第1輪設計完成, 3 款: game-a, game-b, game-c

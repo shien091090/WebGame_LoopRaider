@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>HUD 方案 B(16-bit 像素介面)— map</title>
+<style>body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// 方案 B: 16-bit 像素介面。一個美術像素 = 4×4 畫面像素(同角色精靈的倍率); 字用 3×5 點陣字
+var SCENE = 'map';
+(function () {
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d'), W = 1280, H = 720;
+  var C = {
+    out: '#0c0f20', bar: '#1e2547', barHi: '#3a4a80', barDot: '#161b36',
+    slot: '#2c3560', slotHi: '#4b5a94', slotSh: '#20284a', white: '#ffffff'
+  };
+  // 示意數值(資訊項目照遊戲: 四種素材庫存 + 每分產量; 關卡另有血量與計時; 聲音開關)
+  var MATS = [
+    { k: 'wood', x: 16, n: '128', r: '+12.5/分', col: '#ffb050' },
+    { k: 'stone', x: 184, n: '64', r: '+6/分', col: '#c8d0dc' },
+    { k: 'crystal', x: 352, n: '23', r: '+2.4/分', col: '#5ff0ff' },
+    { k: 'core', x: 520, n: '5', r: '+0.6/分', col: '#ff6ad8' }
+  ];
+  var HP = 2, MAXHP = 3, TIME = '37.4s', SOUND_ON = true;
+
+  function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  // 點陣圖: rows 字串陣列, map 字元 → 顏色('.' 透明)
+  function bmp(rows, x, y, s, map) {
+    for (var j = 0; j < rows.length; j++) for (var i = 0; i < rows[j].length; i++) {
+      var ch = rows[j][i]; if (ch === '.' || !map[ch]) continue;
+      rect(x + i * s, y + j * s, s, s, map[ch]);
+    }
+  }
+  // 3×5 點陣字('分' 6×6、'M' 5×5、'.' 1 寬)
+  var F = {
+    '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'],
+    '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '111', '001', '111'],
+    '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'],
+    '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '001', '010', '010'],
+    '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '111'],
+    '+': ['000', '010', '111', '010', '000'], '/': ['001', '001', '010', '100', '100'],
+    '.': ['0', '0', '0', '0', '1'], 's': ['000', '111', '110', '011', '111'],
+    'M': ['10001', '11011', '10101', '10001', '10001'],
+    '分': ['010010', '100001', '011111', '001001', '010001', '100110']
+  };
+  function textW(str, s) { var w = 0; for (var i = 0; i < str.length; i++) w += (F[str[i]][0].length + 1) * s; return w - s; }
+  function text(str, x, y, s, col, shadow) { // y = 3×5 字的頂端; '分' 往上多 1 列
+    var pass = shadow ? [[s, s, shadow], [0, 0, col]] : [[0, 0, col]];
+    for (var p = 0; p < pass.length; p++) {
+      var cx = x;
+      for (var i = 0; i < str.length; i++) {
+        var g = F[str[i]], oy = g.length > 5 ? -s : 0;
+        bmp(g, cx + pass[p][0], y + oy + pass[p][1], s, { '1': pass[p][2] });
+        cx += (g[0].length + 1) * s;
+      }
+    }
+  }
+  // 像素框: 1 美術像素黑框 + 上緣亮線 + 下緣暗線
+  function frame(x, y, w, h, fill, hi, sh) {
+    rect(x + 4, y, w - 8, h, C.out); rect(x, y + 4, w, h - 8, C.out); // 切角外框
+    rect(x + 4, y + 4, w - 8, h - 8, fill);
+    rect(x + 4, y + 4, w - 8, 4, hi);
+    rect(x + 4, y + h - 8, w - 8, 4, sh);
+  }
+  var ICON = {
+    wood: { rows: ['.kkkk.', 'kLlLlk', 'kkkkkk', 'kLlLlk', 'kkkkkk', '.r..r.'], map: { k: '#4a2410', L: '#d97a2a', l: '#f2a65a', r: '#c9a86a' } },
+    stone: { rows: ['.kkkk.', 'kWWWWk', 'kGGGDk', 'kGGGDk', 'kGGDDk', '.kkkk.'], map: { k: '#1a1d26', W: '#e6eaf0', G: '#a3abb8', D: '#6b7382' } },
+    crystal: { rows: ['..kk..', '.kCwk.', 'kCCwCk', 'kCCwCk', '.kCCk.', '..kk..'], map: { k: '#0a3a48', C: '#30d0f0', w: '#d8ffff' } },
+    core: { rows: ['.kkkk.', 'kMwMMk', 'kMMMMk', 'kMMMPk', 'kMMPPk', '.kkkk.'], map: { k: '#3a0a34', M: '#f04ac8', w: '#ffd0f4', P: '#a01c88' } }
+  };
+  var HEART = ['.kk.kk.', 'kRwkRRk', 'kRRRRRk', '.kRRRk.', '..kRk..', '...k...'];
+  var CLOCK = ['.kkkk.', 'kWkWWk', 'kWkWWk', 'kWWkkk', 'kWWWWk', '.kkkk.'];
+  var SPK = ['...k...', '..kk.k.', 'kkWk..k', 'kWWk..k', 'kkWk..k', '..kk.k.', '...k...'];
+  var SPK_OFF = ['...k...', '..kk...', 'kkWkx.x', 'kWWk.x.', 'kkWkx.x', '..kk...', '...k...'];
+
+  function drawHud() {
+    // 資訊列 (0,0)~(1280,40): 深藍底 + 上緣亮線 + 下緣網點 + 黑底線
+    rect(0, 0, W, 40, C.bar);
+    rect(0, 0, W, 4, C.barHi);
+    for (var x = 0; x < W; x += 8) rect(x + ((x / 8) % 2 ? 4 : 0), 32, 4, 4, C.barDot);
+    rect(0, 36, W, 4, C.out);
+    // 素材格(162 寬 → 對齊 4px 格取 164)
+    for (var i = 0; i < MATS.length; i++) {
+      var m = MATS[i], x0 = m.x, w = 164;
+      frame(x0, 4, w, 32, C.slot, C.slotHi, C.slotSh);
+      var ic = ICON[m.k]; bmp(ic.rows, x0 + 8, 8, 4, ic.map);
+      text(m.n, x0 + 40, 13, 3, C.white, C.out);
+      text(m.r, x0 + w - 8 - textW(m.r, 2), 16, 2, m.col, C.out);
+    }
+    if (SCENE === 'level') {
+      // 血量格 x 724, 寬 28·maxHp + 20
+      var hw = 28 * MAXHP + 20;
+      frame(724, 4, hw, 32, C.slot, C.slotHi, C.slotSh);
+      for (var h = 0; h < MAXHP; h++) {
+        var full = h < HP;
+        bmp(HEART, 734 + h * 28, 8, 4, full ? { k: C.out, R: '#ff3a4a', w: '#ffd0d4' } : { k: '#8a90b8', R: '#141830', w: '#141830' });
+      }
+      // 計時格
+      var tx = 724 + hw + 8;
+      frame(tx, 4, 120, 32, C.slot, C.slotHi, C.slotSh);
+      bmp(CLOCK, tx + 8, 8, 4, { k: C.out, W: '#f2e8c8' });
+      text(TIME, tx + 40, 13, 3, C.white, C.out);
+    }
+    // 聲音開關: 中心 (1250, 62), 36×36, 下方 4px 硬陰影
+    var sx = 1232, sy = 44;
+    rect(sx + 4, sy + 36, 28, 4, 'rgba(12,15,32,0.55)');
+    frame(sx, sy, 36, 36, SOUND_ON ? C.slot : '#3a3a48', SOUND_ON ? C.slotHi : '#55556a', C.slotSh);
+    bmp(SOUND_ON ? SPK : SPK_OFF, sx + 4, sy + 4, 3, { k: SOUND_ON ? '#ffffff' : '#8a8a9a', W: SOUND_ON ? '#ffd860' : '#6a6a7a', x: '#ff5a5a' });
+    text('M', sx + 22, sy + 22, 2, SOUND_ON ? '#9fb0e8' : '#7a7a8a', null);
+  }
+
+  var img = new Image();
+  img.onload = function () {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(img, 0, 0, W, H);
+    ctx.imageSmoothingEnabled = false;
+    drawHud();
+  };
+  img.src = '../mockup/current-' + SCENE + '.png';
+})();
+</script>
+</body>
+</html>

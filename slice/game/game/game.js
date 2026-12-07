@@ -10,7 +10,15 @@ function jumpV(cls) { return cls === 'bomber' ? JUMP_V : JUMP_V_HI; }
 var PW = 28, PH = 36;
 
 // 規格與 interface 都沒有、需要的圖形: 集中在這裡(目前沒有需要的)
-var Placeholder = {};
+var Placeholder = {
+  // 礦坑背景壓暗(試玩回報 9): 疊在背景之上、地形之下, 只蓋設計區 0~W × 0~H; 其他主題不疊
+  bgDim: { mine: 0.5 },
+  drawBgDim: function (c, theme) {
+    var a = Placeholder.bgDim[theme];
+    if (!a) return;
+    c.save(); c.fillStyle = 'rgba(8,6,10,' + a + ')'; c.fillRect(0, 0, W, H); c.restore();
+  }
+};
 
 // ---------------------------------------------------------------- 常數資料
 // 裝置代碼沿用舊道具代碼; 倉庫清單固定順序(疾時 / 聚木 / 聚石 / 聚晶 / 聚核 / 拾遺 / 驅獸 / 巢心)
@@ -2333,6 +2341,7 @@ function siteMeta(st) {
 }
 function drawTerrain(c, L) {
   Art.drawBackground(c, { theme: L.theme, t: G.t });
+  Placeholder.drawBgDim(c, L.theme);
   L.lairs.forEach(function (q) { Art.drawLairBack(c, { x: q.x, y: q.y, w: q.w, h: q.h, lairTheme: L.theme }); });
   drawGroundOnly(c, L);
   L.spikes.forEach(function (q) { Art.drawSpike(c, { x: q[0] * TS + 20, y: q[1] * TS + 20, theme: L.theme }); });

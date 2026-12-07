@@ -196,6 +196,223 @@
     if (flip) { ctx.save(); ctx.translate(x + w / 2, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, y, w, h); ctx.restore(); }
     else ctx.drawImage(im, x, y, w, h);
   }
+  // ---------- 素材不透明範圍表與對位工具(修垂直切片試玩 1) ----------
+  // 生圖素材的 PNG 四周留有透明邊(例: 劍士 79×80 的圖, 不透明的身體只有 45×46), 整張塞進判定框的大小會比程式版小、腳底離地、
+  // 各狀態圖的透明邊不一樣就會跳動。所以一律用「不透明範圍」對位: OPQ[key] = [圖寬, 圖高, 不透明左, 上, 右, 下, 腳底中心 x](單位 = 圖的像素,
+  // 由 assets/*.png 量出, alpha > 24 算不透明; 素材換新版時要重量)。
+  var OPQ = {
+    'badge-alert':[44,44,3,3,41,41,22],
+    'bat':[48,40,9,9,42,34,26.5],
+    'bee':[64,62,12,8,59,55,15.5],
+    'beetle':[61,48,9,13,50,36,28.5],
+    'boar-charge':[96,63,12,7,80,54,50.5],
+    'boar-walk':[93,64,14,7,79,53,45],
+    'bridge-plank':[80,78,0,0,80,25,40],
+    'bridge-rail':[80,76,0,22,80,41,40],
+    'bridge-stub':[80,77,16,18,61,57,36],
+    'brood-cliff-pant':[128,110,3,32,125,97,64.5],
+    'brood-cliff-spit':[128,112,6,0,123,111,57.5],
+    'brood-cliff':[126,112,0,13,124,100,64.5],
+    'brood-forest-charge':[128,107,3,12,128,93,60],
+    'brood-forest-stun':[128,109,2,17,127,93,68],
+    'brood-forest':[128,111,4,14,124,97,61],
+    'brood-mine-erupt':[128,111,24,0,104,111,58],
+    'brood-mine-mound':[126,56,8,9,114,47,61],
+    'brood-mine-stuck':[128,109,15,10,122,100,99],
+    'brood-mine':[128,108,9,16,124,92,60.5],
+    'card-frame-cleared':[348,272,16,11,340,249,178],
+    'card-frame-final':[352,261,16,1,342,243,178.5],
+    'card-frame':[350,272,23,20,334,250,178.5],
+    'card-slot':[41,48,2,5,39,43,20.5],
+    'chest-closed':[79,72,18,12,67,60,42],
+    'chest-open':[77,72,14,7,68,68,41],
+    'cliff-bottom':[76,24,3,8,73,16,38],
+    'cliff-corner-bottom':[24,24,3,3,21,21,12],
+    'cliff-corner-top':[31,32,4,4,28,28,16],
+    'cliff-side':[24,71,6,1,17,70,11.5],
+    'cliff-tex':[160,160,0,0,160,160,80],
+    'cliff-top':[66,32,3,12,64,18,33.5],
+    'colossus-boulder':[140,109,26,15,114,103,66.5],
+    'colossus-core':[180,179,22,22,160,156,91],
+    'colossus-fist':[220,195,32,10,185,188,115.5],
+    'colossus-head-cracked':[381,320,61,0,307,320,184],
+    'colossus-head':[400,318,0,0,400,315,200],
+    'colossus-shell-bottom':[400,158,13,4,395,153,204],
+    'colossus-shell-top':[400,175,66,0,336,174,201],
+    'colossus-shoulder':[141,120,27,0,127,120,53.5],
+    'crack-wall-1':[78,80,6,6,76,76,45.5],
+    'crack-wall-2':[40,40,0,0,40,40,20],
+    'crack-wall-3':[40,40,0,0,40,40,20],
+    'dev-bag-crystal':[300,299,30,26,274,268,152],
+    'dev-bag-stone':[300,276,70,54,235,218,152.5],
+    'dev-bag-wood':[300,300,36,32,269,263,152.5],
+    'dev-core-lamp':[299,300,29,26,275,276,151.5],
+    'dev-gear':[300,292,10,11,288,290,149],
+    'dev-glove':[300,293,38,18,276,258,157],
+    'dev-heart':[300,296,35,32,265,260,150.5],
+    'dev-horn':[300,293,36,33,270,264,153],
+    'forest-bottom':[73,24,0,10,73,15,36.5],
+    'forest-corner-bottom':[24,24,3,2,22,21,13.5],
+    'forest-corner-top':[32,32,4,4,28,28,16],
+    'forest-side':[24,67,7,3,18,64,12.5],
+    'forest-tex':[160,160,0,0,160,160,80],
+    'forest-top':[80,27,1,10,79,16,40],
+    'frog-crouch':[59,56,9,17,59,49,33],
+    'frog-jump':[64,52,5,8,59,49,15],
+    'goal-flag-reached':[63,160,3,3,63,158,16.5],
+    'goal-flag':[67,160,6,9,67,156,20],
+    'hawk-dive':[80,46,7,9,80,32,46.5],
+    'hawk-fly':[80,56,13,12,67,47,36],
+    'hero-bomber-cheer':[80,76,12,7,72,69,40],
+    'hero-bomber-idle':[80,78,20,17,65,64,37.5],
+    'hero-bomber-jump':[79,80,15,17,62,67,26.5],
+    'hero-bomber-run':[80,75,17,16,66,64,36.5],
+    'hero-bomber-throw':[80,79,17,16,67,65,33],
+    'hero-bomber-wave':[79,80,8,21,70,65,34],
+    'hero-hunter-cheer':[78,80,6,9,70,74,37],
+    'hero-hunter-idle':[77,80,9,11,68,71,41.5],
+    'hero-hunter-jump':[79,80,9,8,71,74,39.5],
+    'hero-hunter-run':[80,77,7,10,71,71,50],
+    'hero-hunter-shoot':[80,77,8,7,76,70,37.5],
+    'hero-sword-cheer':[80,80,24,2,60,75,40],
+    'hero-sword-dash':[80,78,0,18,79,62,27],
+    'hero-sword-idle':[79,80,20,17,65,63,36],
+    'hero-sword-jump':[80,78,14,15,64,60,38.5],
+    'hero-sword-run':[80,79,19,20,73,63,38],
+    'hero-sword-slash':[78,80,11,16,74,62,29],
+    'hud-bar':[1280,40,0,0,1280,40,640],
+    'hud-clock':[40,40,5,5,35,35,19.5],
+    'hud-heart-empty':[44,40,7,9,35,32,21.5],
+    'hud-heart':[42,40,7,7,38,33,22.5],
+    'hud-tag':[191,64,6,15,186,49,96],
+    'lair-back':[160,160,0,0,160,160,80],
+    'lair-bottom':[80,38,4,10,76,29,40],
+    'lair-corner-bottom':[24,24,3,3,21,21,12.5],
+    'lair-corner-top':[32,32,4,3,29,28,8],
+    'lair-egg':[35,48,1,9,24,38,13],
+    'lair-side':[24,72,5,3,17,69,12],
+    'lair-tex':[160,160,0,0,160,160,80],
+    'lair-top':[80,27,3,8,78,19,40.5],
+    'lizard-crawl':[70,48,8,9,63,42,15.5],
+    'lizard-throw':[72,48,11,8,64,41,20],
+    'lock-gold':[47,56,1,0,47,56,23.5],
+    'lock-gray':[48,56,4,1,43,52,24],
+    'mat-core':[47,48,6,8,41,42,23.5],
+    'mat-crystal':[48,48,10,3,43,45,25],
+    'mat-stone':[48,44,14,7,37,36,24.5],
+    'mat-wood':[48,45,12,7,40,34,25.5],
+    'mine-bottom':[80,24,2,9,78,15,40],
+    'mine-corner-bottom':[24,24,4,3,21,21,12.5],
+    'mine-corner-top':[32,32,3,3,30,29,16.5],
+    'mine-side':[24,72,7,0,17,72,12],
+    'mine-tex':[160,160,0,0,160,160,80],
+    'mine-top':[80,32,5,7,75,25,40],
+    'nest-gate-open':[149,160,15,15,128,142,72],
+    'nest-gate-sealed':[80,80,0,0,80,80,40],
+    'plaque-done':[245,80,2,10,244,71,123],
+    'plaque-sold':[255,80,0,5,254,70,127.5],
+    'ram-butt':[88,67,9,12,82,60,60],
+    'ram-walk':[87,72,0,3,82,71,34],
+    'rubble':[40,40,0,0,40,40,20],
+    'salt-bottom':[80,23,1,10,79,15,40],
+    'salt-corner-bottom':[24,24,3,2,22,22,12.5],
+    'salt-corner-top':[32,32,3,3,29,28,16],
+    'salt-side':[24,78,8,0,16,78,12],
+    'salt-tex':[160,160,0,0,160,160,80],
+    'salt-top':[80,30,1,10,79,18,40],
+    'shieldman-broken':[76,80,15,6,58,75,35.5],
+    'shieldman':[68,80,8,5,61,75,29.5],
+    'shop-card':[352,266,18,18,338,264,178.5],
+    'shot-arrow':[37,12,6,3,29,9,17.5],
+    'shot-bee':[23,24,6,7,16,18,11],
+    'shot-bomb':[32,30,6,1,26,29,15.5],
+    'shot-rock':[38,40,5,6,36,38,19.5],
+    'shot-spit':[40,39,12,13,28,27,19.5],
+    'sign-nest':[70,96,3,9,65,88,34],
+    'sign-shortcut':[72,93,5,8,67,86,36.5],
+    'sign-treasure':[72,96,8,8,66,90,37],
+    'sound-off':[71,72,7,7,64,65,35.5],
+    'sound-on':[71,72,9,8,63,63,36],
+    'spike-forest':[74,40,0,4,71,35,35.5],
+    'spike-mine':[74,40,5,6,70,36,37.5],
+    'spike-rock':[80,33,4,3,71,29,37.5],
+    'stair-block':[40,40,0,0,40,40,20],
+    'stair-debris':[80,76,10,36,71,62,40.5],
+    'thorn-attack':[80,96,22,15,66,87,39],
+    'thorn-idle':[80,92,21,2,59,82,38],
+    'thorn-vine':[130,32,0,11,130,18,64.5],
+    'title-warehouse':[497,580,9,16,485,562,243.5],
+    'title-window':[140,137,7,4,135,132,70.5],
+    'ui-board':[160,160,0,0,160,160,80],
+    'ui-nail':[20,20,4,4,16,16,10],
+    'ui-parch':[160,160,0,0,160,160,80],
+    'ui-roller':[109,28,0,11,109,15,54.5],
+    'upgrade-card':[352,264,33,16,322,247,177.5]
+  };
+  // 各物件群組畫出來的大小 = 換素材前程式版實際畫出的範圍(Node vm + 記錄座標的假 canvas 量, 原點 = 判定框中心, 圖朝右):
+  //   b = 基準狀態圖, t = 程式版範圍 [左, 上, 右, 下], mode: 'gm' 寬高縮放比取幾何平均(預設)/ 'h' 依高度
+  //   ax: 水平對位 'frame' 以圖框中心(預設, 不同動作的圖共用同一個框)/ 'foot' 以腳底中心(旗、寶箱、盾兵: 各圖裁邊不同)
+  //   ay: 垂直對位 'bottom' 底邊貼 by(預設; 地面物件 by = 判定框底邊)/ 'center' 以範圍中心(飛行怪)/ 'top' 頂邊貼 ty(天花板蜥蜴)
+  //   同群組所有狀態圖共用基準圖的縮放比例, 只依各自的不透明底邊(或中心、頂邊)對齊, 切換狀態時身體不跳動、不縮放。
+  var FITG = {
+    heroSword: { b: 'hero-sword-idle', t: [-14, -18.9, 14.5, 18], by: 18, keys: ['hero-sword-idle', 'hero-sword-run', 'hero-sword-jump', 'hero-sword-slash', 'hero-sword-dash', 'hero-sword-cheer'] },
+    heroHunter: { b: 'hero-hunter-idle', t: [-13.9, -18.9, 14, 18], by: 18, keys: ['hero-hunter-idle', 'hero-hunter-run', 'hero-hunter-jump', 'hero-hunter-shoot', 'hero-hunter-cheer'] },
+    heroBomber: { b: 'hero-bomber-idle', t: [-12.9, -18, 14.4, 18], by: 18, keys: ['hero-bomber-idle', 'hero-bomber-run', 'hero-bomber-jump', 'hero-bomber-throw', 'hero-bomber-wave', 'hero-bomber-cheer'] },
+    boar: { b: 'boar-walk', t: [-20.7, -15, 22.2, 16], by: 16, keys: ['boar-walk', 'boar-charge'] },
+    frog: { b: 'frog-crouch', t: [-16.2, -8, 14.7, 13.7], by: 14, keys: ['frog-crouch', 'frog-jump'] },
+    bee: { b: 'bee', t: [-15.5, -13.6, 15.2, 11.2], ay: 'center', keys: ['bee'] },
+    thorn: { b: 'thorn-idle', t: [-14.5, -21.5, 14.5, 23.9], by: 24, mode: 'h', keys: ['thorn-idle', 'thorn-attack'] },
+    ram: { b: 'ram-walk', t: [-22.7, -14.5, 21.2, 18], by: 18, keys: ['ram-walk', 'ram-butt'] },
+    hawk: { b: 'hawk-fly', t: [-20, -8.3, 15.6, 6.9], ay: 'center', keys: ['hawk-fly', 'hawk-dive'] },
+    lizard: { b: 'lizard-crawl', t: [-19.1, -12.4, 17.1, 6.6], ay: 'top', ty: -12, keys: ['lizard-crawl', 'lizard-throw'] },
+    shieldman: { b: 'shieldman', t: [-11.7, -20.2, 16.9, 20], by: 20, ax: 'foot', keys: ['shieldman', 'shieldman-broken'] },
+    beetle: { b: 'beetle', t: [-14.1, -11.8, 16.2, 11], by: 12, keys: ['beetle'] },
+    bat: { b: 'bat', t: [-12, -6.6, 12, 5], ay: 'center', keys: ['bat'] },
+    broodForest: { b: 'brood-forest', t: [-26.8, -25, 32.2, 27], by: 28, keys: ['brood-forest', 'brood-forest-charge', 'brood-forest-stun'] },
+    broodCliff: { b: 'brood-cliff', t: [-33.5, -22, 32.7, 28], by: 28, keys: ['brood-cliff', 'brood-cliff-spit', 'brood-cliff-pant'] },
+    broodMine: { b: 'brood-mine', t: [-30.7, -14.7, 31.5, 27.8], by: 28, keys: ['brood-mine', 'brood-mine-erupt', 'brood-mine-stuck'] },
+    chest: { b: 'chest-closed', t: [-17.9, -14.9, 17.9, 17.9], by: 17, ax: 'foot', keys: ['chest-closed', 'chest-open'] },
+    flag: { b: 'goal-flag', t: [-18, -39.5, 19.8, 40], by: 40, mode: 'h', ax: 'foot', keys: ['goal-flag', 'goal-flag-reached'] },
+    matWood: { b: 'mat-wood', t: [-11.8, -9.9, 11.8, 9.9], ay: 'center', keys: ['mat-wood'] },
+    matStone: { b: 'mat-stone', t: [-9.9, -10.3, 9.9, 10.6], ay: 'center', keys: ['mat-stone'] },
+    matCrystal: { b: 'mat-crystal', t: [-10.8, -11.3, 10.8, 10.3], ay: 'center', keys: ['mat-crystal'] },
+    matCore: { b: 'mat-core', t: [-8.5, -11.3, 8.5, 10.6], ay: 'center', keys: ['mat-core'] }
+  };
+  var FITK = {}, FITC = {};
+  Object.keys(FITG).forEach(function (g) { FITG[g].keys.forEach(function (k) { FITK[k] = g; }); });
+  // 回傳 { x, y, w, h, ay }: 圖(朝右)相對判定框中心的畫法矩形, ay = 壓扁 / 拉伸的基準線; 沒有登記的圖回 null(呼叫端走舊畫法)
+  function fitRect(k) {
+    if (FITC[k] !== undefined) return FITC[k];
+    var g = FITG[FITK[k]], o = OPQ[k], r = null;
+    if (g && o && OPQ[g.b]) {
+      var b = OPQ[g.b], t = g.t, ow = b[4] - b[2], oh = b[5] - b[3], tw = t[2] - t[0], th = t[3] - t[1];
+      var s = g.mode === 'h' ? th / oh : Math.sqrt(tw / ow * th / oh);
+      var foot = g.ax === 'foot', axb = foot ? b[6] : b[0] / 2, axk = foot ? o[6] : o[0] / 2;
+      var X = (t[0] + t[2]) / 2 + (axb - (b[2] + b[4]) / 2) * s, top, ay;
+      if (g.ay === 'center') { ay = (t[1] + t[3]) / 2; top = ay - (o[3] + o[5]) / 2 * s; }
+      else if (g.ay === 'top') { ay = g.ty === undefined ? t[1] : g.ty; top = ay - o[3] * s; }
+      else { ay = g.by === undefined ? t[3] : g.by; top = ay - o[5] * s; }
+      r = { x: X - axk * s, y: top, w: o[0] * s, h: o[1] * s, ay: ay, ot: top + o[3] * s };
+    }
+    FITC[k] = r; return r;
+  }
+  // 把素材的「不透明範圍」直接對到目標矩形(邊緣件 / 面板外框 / 標籤用; 可非等比); flip = 水平翻轉(翻轉後的不透明範圍對到矩形)
+  function placeOpq(ctx, k, x0, y0, x1, y1, flip, tint) {
+    var o = OPQ[k], im = srcOf(k, tint);
+    if (!o) { pic(ctx, k, x0, y0, x1 - x0, y1 - y0, flip, tint); return; }
+    var l = flip ? o[0] - o[4] : o[2], r = flip ? o[0] - o[2] : o[4];
+    var sx = (x1 - x0) / (r - l), sy = (y1 - y0) / (o[5] - o[3]), left = x0 - l * sx, top = y0 - o[3] * sy;
+    if (flip) { ctx.save(); ctx.translate(left + o[0] * sx, 0); ctx.scale(-1, 1); ctx.drawImage(im, 0, top, o[0] * sx, o[1] * sy); ctx.restore(); }
+    else ctx.drawImage(im, left, top, o[0] * sx, o[1] * sy);
+  }
+  // 依 fitRect 畫在 (x, y)(判定框中心); 沒登記時回 false
+  function fitDraw(ctx, k, x, y, flip, tint) {
+    var fr = fitRect(k); if (!fr) return false;
+    var im = srcOf(k, tint);
+    if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, fr.x, y + fr.y, fr.w, fr.h); ctx.restore(); }
+    else ctx.drawImage(im, x + fr.x, y + fr.y, fr.w, fr.h);
+    return true;
+  }
   var PATS = {};
   function patOf(ctx, k) { // 紋理圖鋪成 pattern: 以目前座標系原點對齊, 相鄰格接得起來
     if (!imgOk(k)) return null;
@@ -214,17 +431,20 @@
   function spr(ctx, k, f, o) {
     if (!imgOk(k)) return false;
     o = o || {};
-    var w = o.w || aw(k), h = o.h || ah(k);
+    // 預設用 fitRect(不透明範圍對齊程式版大小、腳底貼判定框底邊); 沒登記的圖才用 manifest 的 w×h 置中
+    var fr = (o.w || o.h) ? null : fitRect(k), w, h, rx, ry, ayd;
+    if (fr) { w = fr.w; h = fr.h; rx = fr.x; ry = fr.y; ayd = fr.ay; }
+    else { w = o.w || aw(k); h = o.h || ah(k); rx = -w / 2; ry = -h / 2; ayd = h / 2; }
     ctx.save();
     ctx.translate(o.dx || 0, o.dy || 0);
     if (o.rot) ctx.rotate(o.rot);
-    if (o.sx || o.sy) { var ay = o.ay === undefined ? h / 2 : o.ay; ctx.translate(0, ay); ctx.scale(o.sx || 1, o.sy || 1); ctx.translate(0, -ay); }
+    if (o.sx || o.sy) { var ay = o.ay === undefined ? ayd : o.ay; ctx.translate(0, ay); ctx.scale(o.sx || 1, o.sy || 1); ctx.translate(0, -ay); }
     if (f === -1) ctx.scale(-1, 1);
     if (CURB) { ctx.shadowColor = PAL.brood; ctx.shadowBlur = 9; }
-    ctx.drawImage(srcOf(k, o.tint || ((FL || FLB) ? 'white' : null)), -w / 2, -h / 2, w, h);
+    ctx.drawImage(srcOf(k, o.tint || ((FL || FLB) ? 'white' : null)), rx, ry, w, h);
     ctx.restore();
     if (CURB) { // 巢穴怪記號: 紫色外光(上面的陰影)+ 頭頂小紫爪印
-      ctx.save(); ctx.fillStyle = PAL.brood; ctx.translate(o.dx || 0, (o.dy || 0) - h / 2 - 3);
+      ctx.save(); ctx.fillStyle = PAL.brood; ctx.translate(o.dx || 0, (o.dy || 0) + (fr ? fr.ot : -h / 2) - 3);
       ell(ctx, 0, 1.5, 2.2, 1.7); ctx.fill(); circle(ctx, -3.2, -1, 1); ctx.fill(); circle(ctx, -1.1, -2.6, 1); ctx.fill(); circle(ctx, 1.1, -2.6, 1); ctx.fill(); circle(ctx, 3.2, -1, 1); ctx.fill();
       ctx.restore();
     }
@@ -242,6 +462,25 @@
     var P = key + '-', need = ['tex', 'top', 'side', 'bottom', 'corner-top', 'corner-bottom'], i;
     for (i = 0; i < need.length; i++) if (!imgOk(P + need[i])) return false;
     if (!texFill(ctx, P + 'tex', L, T, 40, 40)) return false;
+    var ot = OPQ[P + 'top'], ob = OPQ[P + 'bottom'], os = OPQ[P + 'side'], oct = OPQ[P + 'corner-top'], ocb = OPQ[P + 'corner-bottom'];
+    if (ot && ob && os && oct && ocb) {
+      // 邊緣件的 PNG 四周有透明邊(草皮條只佔 27 列中的 8 列), 整張縮進 16px 高的框會讓草皮浮在格子上緣下面、和轉角對不上。
+      // 改用不透明範圍對位: 素材是 2 倍圖(1 素材像素 = 0.5 邏輯像素), 厚度照素材算; 長度方向拉滿 40(平面段貼齊格緣、相鄰格無縫);
+      // 草皮 / 外緣緊貼格子上 / 下 / 左 / 右緣, 轉角件貼在兩邊交角, 與平面段同一個比例所以厚度連得起來
+      var SG = 0.5, tTh = (ot[5] - ot[3]) * SG, bTh = (ob[5] - ob[3]) * SG, sTh = (os[4] - os[2]) * SG;
+      var ctw = (oct[4] - oct[2]) * SG, cth = (oct[5] - oct[3]) * SG, cbw = (ocb[4] - ocb[2]) * SG, cbh = (ocb[5] - ocb[3]) * SG;
+      if (w) placeOpq(ctx, P + 'side', L, T, L + sTh, T + 40);
+      if (e) placeOpq(ctx, P + 'side', L + 40 - sTh, T, L + 40, T + 40, true);
+      if (s) placeOpq(ctx, P + 'bottom', L, T + 40 - bTh, L + 40, T + 40);
+      if (n) placeOpq(ctx, P + 'top', L, T, L + 40, T + tTh);
+      // salt-corner-top 這張圖沒有白色鹽殼帽(整塊粉紅方塊), 和 salt-top 的白帽接不起來 → 暫不畫它, 讓平面段的鹽殼帽一路拉到格角(素材待重產)
+      var noTopCorner = key === 'salt';
+      if (n && w && !noTopCorner) placeOpq(ctx, P + 'corner-top', L, T, L + ctw, T + cth);
+      if (n && e && !noTopCorner) placeOpq(ctx, P + 'corner-top', L + 40 - ctw, T, L + 40, T + cth, true);
+      if (s && w) placeOpq(ctx, P + 'corner-bottom', L, T + 40 - cbh, L + cbw, T + 40);
+      if (s && e) placeOpq(ctx, P + 'corner-bottom', L + 40 - cbw, T + 40 - cbh, L + 40, T + 40, true);
+      return true;
+    }
     var bh = ah(P + 'bottom');
     if (w) pic(ctx, P + 'side', L, T, 12, 40);
     if (e) pic(ctx, P + 'side', L + 28, T, 12, 40, true);
@@ -270,7 +509,9 @@
     if (p === 'run') { ctx.translate(0, -Math.abs(sw) * 0.5); ctx.rotate(f * 0.05 + sw * 0.012 * f); }
     else if (p === 'idle') ctx.scale(1, 1 + 0.015 * Math.sin(nowS() * 3));
     if (f === -1) ctx.scale(-1, 1);
-    ctx.drawImage(srcOf(k, tint), -20, -40, 40, 40);
+    var hr = fitRect(k); // 不透明範圍對齊程式版(身高 / 腳底在判定框底邊 = 原點 + 18); 現在原點已移到腳底
+    if (hr) ctx.drawImage(srcOf(k, tint), hr.x, hr.y - 18, hr.w, hr.h);
+    else ctx.drawImage(srcOf(k, tint), -20, -40, 40, 40);
     ctx.restore();
     return true;
   }
@@ -341,7 +582,10 @@
     pic(ctx, 'ui-nail', x + 4, y + 4, 10, 10); pic(ctx, 'ui-nail', x + w - 14, y + 4, 10, 10); pic(ctx, 'ui-nail', x + 4, y + h - 14, 10, 10); pic(ctx, 'ui-nail', x + w - 14, y + h - 14, 10, 10);
   }
   // 結局場景(素材版): 夜 / 日出兩張疊合, 太陽與路燈亮起仍程式畫
-  var EN_LAMPS = [[642, 598], [751, 556], [870, 509], [989, 483], [1036, 437], [933, 402], [820, 388], [738, 383]];
+  var MINE_DIM = 0.5; // 礦坑背景壓暗的黑色不透明度
+  // 路燈燈頭(燈罩中心)座標: 亮燈發生在 t ≥ 8.4, 此時日出圖(ending-dawn)已完全蓋過夜圖, 所以量日出圖;
+  // 日出圖的路燈比夜圖高約 5px(兩張圖不是同一個座標)。順序不變: 由近(畫面下方)到遠(倉庫旁)。
+  var EN_LAMPS = [[645.6, 596], [753, 553.5], [871.5, 507], [989.8, 478], [1035.7, 434], [934.2, 397.5], [821.6, 383], [738.5, 377]];
   function endingScene(ctx, t, d) {
     pic(ctx, 'ending-night', 0, 0, W, H);
     if (d > 0.001) { ctx.save(); ctx.globalAlpha *= d; pic(ctx, 'ending-dawn', 0, 0, W, H); ctx.restore(); }
@@ -375,7 +619,12 @@
   function matIcon(ctx, kind, cx, cy, sz, forceSimple) {
     kind = oneOf(kind, KINDS, 'wood');
     sz = clamp(num(sz, 20), 1, 200);
-    if (forceSimple !== true && imgOk('mat-' + kind)) { ctx.drawImage(IMGS['mat-' + kind], cx - sz / 2, cy - sz / 2, sz, sz); return; }
+    if (forceSimple !== true && imgOk('mat-' + kind)) { // 不透明範圍對齊程式版圖示(以邊長 20 為基準, 依 sz 等比放縮)
+      var mr = fitRect('mat-' + kind), mq = sz / 20;
+      if (mr) ctx.drawImage(IMGS['mat-' + kind], cx + mr.x * mq, cy + mr.y * mq, mr.w * mq, mr.h * mq);
+      else ctx.drawImage(IMGS['mat-' + kind], cx - sz / 2, cy - sz / 2, sz, sz);
+      return;
+    }
     var k = sz / 20, detail = !forceSimple && sz * scaleOf(ctx).rel >= 15, lw = detail ? 1.5 : 1.9, i;
     ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -995,7 +1244,12 @@
     var key = oneOf(st.theme, THEME_KEYS, 'forest'), th = THEMES[key], t = num(st.t, 0), simple = scaleOf(ctx).rel < SIL, i, x, y;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
     var bgk = 'bg-' + key;
-    if (key !== 'lair' && imgOk(bgk)) { pic(ctx, bgk, 0, 0, W, H); ctx.restore(); return; }
+    if (key !== 'lair' && imgOk(bgk)) {
+      pic(ctx, bgk, 0, 0, W, H);
+      // 礦坑背景整體壓暗(試玩回報: 實心地形和背景顏色太接近); 只壓背景圖, 地形 / 角色 / 怪物 / 素材都畫在它之後不受影響
+      if (key === 'mine') { ctx.fillStyle = 'rgba(6,4,3,' + MINE_DIM + ')'; ctx.fillRect(0, 0, W, H); }
+      ctx.restore(); return;
+    }
     if (key === 'salt') { saltBackdrop(ctx, simple, t); ctx.restore(); return; }
     bgSky(ctx, th);
     if (key === 'forest') {
@@ -1243,7 +1497,8 @@
     ctx.save();
     ctx.beginPath(); ctx.rect(L, T, 40, 40); ctx.clip();
     var ckk = 'crack-wall-' + hp;
-    if (imgOk(ckk) && scaleOf(ctx).rel >= SIL) { pic(ctx, ckk, L, T, 40, 40); ctx.restore(); return; }
+    // 三個狀態的不透明範圍都對到完整 40×40(crack-wall-1 的圖四周有透明邊、輪廓也缺角, 整張塞進去會縮小跳動), 切換時位置大小完全相同
+    if (imgOk(ckk) && scaleOf(ctx).rel >= SIL) { placeOpq(ctx, ckk, L, T, L + 40, T + 40); ctx.restore(); return; }
     ctx.fillStyle = PAL.crack; ctx.fillRect(L, T, 40, 40);
     if (scaleOf(ctx).rel < SIL) { ctx.strokeStyle = PAL.crackLine; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(L + 8, T + 6); ctx.lineTo(L + 22, T + 22); ctx.lineTo(L + 32, T + 36); ctx.stroke(); ctx.restore(); return; }
     // 暖色平板磚(打得破的牆), 橫向磚縫
@@ -1295,7 +1550,8 @@
     if (key === 'mine') { ctx.fillStyle = '#9aa2ae'; ctx.fillRect(L, T, 40, 3); ctx.fillStyle = '#3a3f4c'; ctx.fillRect(L, T + 3, 40, 1.5); }
   }
   function stairCell(ctx, L, T, th, simple) {
-    if (!simple && imgOk('stair-block')) { pic(ctx, 'stair-block', L, T, 40, 40); return; }
+    // stair-block 的圖最外圈有 1px 深褐描邊 + 1px 亮邊, 相鄰格並排就變成一條暗縫 → 裁掉外圍 2px(取 36×36)再放大畫滿 40×40, 相鄰格無縫
+    if (!simple && imgOk('stair-block')) { ctx.drawImage(IMGS['stair-block'], 2, 2, 36, 36, L, T, 40, 40); return; }
     ctx.fillStyle = PAL.stair; ctx.fillRect(L, T, 40, 40);
     if (simple) return;
     ctx.strokeStyle = '#857a66'; ctx.lineWidth = 1.5;
@@ -1364,7 +1620,13 @@
     if (!simple && imgOk('nest-gate-sealed') && imgOk('nest-gate-open')) {
       var ga0 = ctx.globalAlpha;
       if (!open || q < 1) { ctx.globalAlpha = ga0 * (open ? 1 - q : 1); pic(ctx, 'nest-gate-sealed', L, T, 80, 80); ctx.globalAlpha = ga0; }
-      if (open) { ctx.globalAlpha = ga0 * q; pic(ctx, 'nest-gate-open', L, T, 80, 80); ctx.globalAlpha = ga0; }
+      if (open) { // 開門圖是另一個縮放(不透明部分 113×127 / 圖 149×160, 封門圖卻是整張 80×80): 不透明範圍等比縮到 80 高、底邊中點對齊封門圖
+        var gok = OPQ['nest-gate-open'], gs = gok ? 80 / (gok[5] - gok[3]) : 0.5;
+        ctx.globalAlpha = ga0 * q;
+        if (gok) ctx.drawImage(IMGS['nest-gate-open'], L + 40 - (gok[2] + gok[4]) / 2 * gs, T + 80 - gok[5] * gs, gok[0] * gs, gok[1] * gs);
+        else pic(ctx, 'nest-gate-open', L, T, 80, 80);
+        ctx.globalAlpha = ga0;
+      }
       if (!open) { ctx.save(); ctx.globalAlpha *= 0.65; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = PAL.nestRole; ctx.strokeRect(L + 10, T + 10, 60, 68); ctx.restore(); }
       ctx.restore(); return;
     }
@@ -1578,9 +1840,9 @@
     if (imgOk('chest-closed') && imgOk('chest-open')) {
       if (!open) {
         if (!simple) { var gl0 = 0.5 + 0.5 * Math.sin(nowS() * 4); ell(ctx, x, y + 2, 19, 15); ctx.fillStyle = 'rgba(255,214,90,' + (0.12 + 0.12 * gl0).toFixed(3) + ')'; ctx.fill(); }
-        pic(ctx, 'chest-closed', x - 20, y + 17 - 36, 40, 36);
+        fitDraw(ctx, 'chest-closed', x, y);
         if (!simple) { var tw0 = 0.6 + 0.4 * Math.sin(nowS() * 5); star4(ctx, x + 14, y - 12, 3.5 * tw0 + 1); ctx.fillStyle = '#fff6c0'; ctx.fill(); }
-      } else pic(ctx, 'chest-open', x - 20, y + 17 - 36, 40, 36);
+      } else fitDraw(ctx, 'chest-open', x, y);
       ctx.restore(); return;
     }
     if (!open) {
@@ -1610,7 +1872,11 @@
     var gfk = (reached || cheering) ? 'goal-flag-reached' : 'goal-flag', gfi = imgOk(gfk);
     if (gfi) { // 旗子飄動: 以底邊為基準水平斜切(慶祝時擺幅大)
       var gws = simple ? 0 : (cheering ? Math.sin(cs * 18) * 0.12 : Math.sin(nowS() * 4) * 0.03);
-      ctx.save(); ctx.translate(x, y + 40); ctx.transform(1, 0, gws, 1, 0, 0); ctx.drawImage(IMGS[gfk], -20, -80, 40, 80); ctx.restore();
+      // 兩張旗圖以旗桿底座對齊、共用同一個縮放比例(fitRect: flag 群組), 切換時桿與座不動、只換旗面
+      var gfr = fitRect(gfk);
+      ctx.save(); ctx.translate(x, y + 40); ctx.transform(1, 0, gws, 1, 0, 0);
+      if (gfr) ctx.drawImage(IMGS[gfk], gfr.x, gfr.y - 40, gfr.w, gfr.h); else ctx.drawImage(IMGS[gfk], -20, -80, 40, 80);
+      ctx.restore();
     }
     if (!gfi) {
     rr(ctx, x - 18, y + 34, 14, 6, 2); ctx.fillStyle = '#555c6a'; ctx.fill();
@@ -2613,7 +2879,8 @@
     for (i = 0; i < 4; i++) {
       var k = KINDS[i], x0 = HUD_X[k], bt = clamp(num(bump[k], bDur), 0, bDur), bq = bt / bDur, on = bq < 1, s = on ? Math.sin(Math.PI * bq) : 0;
       ctx.save(); ctx.translate(x0 + 81, 20); ctx.scale(1, 1 - 0.15 * s); ctx.translate(-x0 - 81, -20);
-      if (HI) { pic(ctx, 'hud-tag', x0, 4, 162, 32); if (on) { rr(ctx, x0, 4, 162, 32, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = K.select; ctx.stroke(); } }
+      // 木牌圖四周有透明邊(不透明部分只有 17px 高, 數字 19px 放不下 → 字基線偏低超出木牌), 改用不透明範圍對到 (x0, 4, 162, 32)
+      if (HI) { placeOpq(ctx, 'hud-tag', x0, 4, x0 + 162, 36); if (on) { rr(ctx, x0, 4, 162, 32, 5); ctx.lineWidth = 2.5; ctx.strokeStyle = K.select; ctx.stroke(); } }
       else { rr(ctx, x0, 4, 162, 32, 5); ctx.fillStyle = K.parch; ctx.fill(); ctx.lineWidth = on ? 2.5 : 1.5; ctx.strokeStyle = on ? K.select : K.edge; ctx.stroke(); }
       ctx.restore();
       ctx.save(); ctx.translate(x0 + 20, 20); ctx.scale(1 + 0.25 * s, 1 - 0.2 * s); matIcon(ctx, k, 0, 0, 22); ctx.restore();
@@ -2630,16 +2897,16 @@
     }
     if (mode === 'level') {
       var maxHp = clamp(Math.round(num(st.maxHp, 3)), 1, 9), hp = clamp(Math.round(num(st.hp, maxHp)), 0, maxHp);
-      if (HI) pic(ctx, 'hud-tag', 724, 4, 28 * maxHp + 20, 32);
+      if (HI) placeOpq(ctx, 'hud-tag', 724, 4, 724 + 28 * maxHp + 20, 36);
       else { rr(ctx, 724, 4, 28 * maxHp + 20, 32, 5); ctx.fillStyle = K.parch; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = K.edge; ctx.stroke(); }
       for (i = 0; i < maxHp; i++) {
-        if (HI && imgOk('hud-heart') && imgOk('hud-heart-empty')) { pic(ctx, i < hp ? 'hud-heart' : 'hud-heart-empty', 748 + i * 28 - 11, 11, 22, 20); continue; }
+        if (HI && imgOk('hud-heart') && imgOk('hud-heart-empty')) { placeOpq(ctx, i < hp ? 'hud-heart' : 'hud-heart-empty', 748 + i * 28 - 10, 12, 748 + i * 28 + 10, 29.5); continue; }
         heartShape(ctx, 748 + i * 28, 21, 1.3);
         if (i < hp) { ctx.fillStyle = PAL.hp; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#7a1420'; ctx.stroke(); }
         else { ctx.lineWidth = 1.8; ctx.strokeStyle = '#8a7a60'; ctx.stroke(); }
       }
       var tx = 724 + 28 * maxHp + 30;
-      if (HI && imgOk('hud-clock')) { pic(ctx, 'hud-tag', tx, 4, 118, 32); pic(ctx, 'hud-clock', tx + 7, 10, 20, 20); }
+      if (HI && imgOk('hud-clock')) { placeOpq(ctx, 'hud-tag', tx, 4, tx + 118, 36); placeOpq(ctx, 'hud-clock', tx + 7, 10, tx + 27, 30); }
       else {
         rr(ctx, tx, 4, 118, 32, 5); ctx.fillStyle = K.parch; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = K.edge; ctx.stroke();
         circle(ctx, tx + 17, 20, 7); ctx.lineWidth = 2; ctx.strokeStyle = K.ink; ctx.stroke();
@@ -3360,7 +3627,9 @@
     ctx.save();
     var cfk = state === 'cleared' ? 'card-frame-cleared' : (boss ? 'card-frame-final' : 'card-frame'), CFI = imgOk(cfk);
     if (CFI) {
-      pic(ctx, cfk, x, y, 176, 136);
+      // 卡片框圖四周有透明邊: 不透明的木框只佔 176×136 的 0.9 倍, 底下標籤(羊皮紙 y+101~126)比版面設計(y+106~134)高 → 文字掉到標籤外被切。
+      // 改用不透明範圍對到整張卡 (x, y, 176, 136), 標籤文字另依標籤實際位置排(見 LY1 / LY2)
+      placeOpq(ctx, cfk, x, y, x + 176, y + 136);
       ctx.save(); ctx.globalAlpha *= state === 'sealed' ? 0.55 : 0.28;
       rr(ctx, x + 3, y + 3, 170, 130, 7); ctx.rect(x + 8, y + 8, 160, 90); ctx.rect(x + 6, y + 104, 164, 28);
       ctx.fillStyle = tint; ctx.fill('evenodd'); ctx.restore();
@@ -3385,21 +3654,23 @@
     }
     if (!CFI) { rr(ctx, x + 6, y + 106, 164, 28, 4); ctx.fillStyle = state === 'sealed' ? K.parchDim : K.parch; ctx.fill(); }
     var inkN = state === 'sealed' ? '#5e5240' : K.ink;
+    // 兩行文字都要落在框圖的羊皮紙標籤內(對位後標籤約 y+102~126): 有框圖時第一行 y+108.5、第二行 y+120; 沒框圖(後備程式畫法)照舊版面 113.5 / 127
+    var LY1 = CFI ? 108.5 : 113.5, LY2 = CFI ? 120 : 127;
     var hasDev = live && Array.isArray(st.devices);
     // polish 第 5 輪: 通關秒數固定右對齊(右緣卡片內 x 168、中心 y 114, 新手教學箭頭指它), 名稱不推動它。
     // 裝置格因此左移到卡片內 (97,108)、(119,108)(介面原寫 (123,108)/(146,108), 會和秒數重疊; 見 style.md 判讀約定 25)
     // 版面: 第一行 名稱 x+11~x+94 | 裝置格 x+97~x+140(兩行高) | 秒數 x+143~x+168; 第二行 四種產量 x+8~x+94 | 職業小圖示在秒數正下方
     // 裝置格移到卡片左上角破框(見 devSockets), 底下名稱條不再讓位: 名稱 x+11~x+168、四種產量每格 27 寬
     var nmMax = 157, secR = 168, secMax = 60;
-    fitText(ctx, idx + ' ' + name, x + 11, y + 113.5, 12, inkN, state === 'cleared' ? Math.max(20, nmMax - secMax - 4) : nmMax);
+    fitText(ctx, idx + ' ' + name, x + 11, y + LY1, 12, inkN, state === 'cleared' ? Math.max(20, nmMax - secMax - 4) : nmMax);
     if (state === 'cleared') {
-      if (st.recordTime != null) fitText(ctx, fmt1(st.recordTime) + 's', x + secR, y + 114, 11, K.ink, secMax, 'right');
-      if (st.recordCls != null) clsIcon(ctx, st.recordCls, x + 156, y + 127, 12);
+      if (st.recordTime != null) fitText(ctx, fmt1(st.recordTime) + 's', x + secR, y + LY1 + 0.5, 11, K.ink, secMax, 'right');
+      if (st.recordCls != null) clsIcon(ctx, st.recordCls, x + 156, y + LY2, 12);
       var rt = mats(st.rates), stp = 27;
-      for (var i = 0; i < 4; i++) { var k = KINDS[i]; matIcon(ctx, k, x + 12 + i * stp, y + 126.5, 8, true); fitText(ctx, fmt1(clamp(rt[k], 0, 9999)), x + 17 + i * stp, y + 127, 10, K.ink, stp - 9.5); }
-    } else if (state === 'open') text(ctx, '未過關', x + 11, y + 127, 11, K.inkDim, 'left', true);
-    else if (state === 'buyable') kline(ctx, [{ t: '可解鎖 ·', col: K.selectDeep }, { key: 'z' }], x + 11, y + 127, 11, 'left', 'parch');
-    else text(ctx, boss ? '7 關全過才開放' : '前一關未過', x + 11, y + 127, 11, '#5e5240', 'left', true);
+      for (var i = 0; i < 4; i++) { var k = KINDS[i]; matIcon(ctx, k, x + 12 + i * stp, y + LY2 - 0.5, 8, true); fitText(ctx, fmt1(clamp(rt[k], 0, 9999)), x + 17 + i * stp, y + LY2, 10, K.ink, stp - 9.5); }
+    } else if (state === 'open') text(ctx, '未過關', x + 11, y + LY2, 11, K.inkDim, 'left', true);
+    else if (state === 'buyable') kline(ctx, [{ t: '可解鎖 ·', col: K.selectDeep }, { key: 'z' }], x + 11, y + LY2, 11, 'left', 'parch');
+    else text(ctx, boss ? '7 關全過才開放' : '前一關未過', x + 11, y + LY2, 11, '#5e5240', 'left', true);
     // 裝置格改在 drawCardOverlay 最後畫(縮圖與選取框之後), 破框的部分才不會被蓋住
     if (state === 'sealed') { rr(ctx, x, y, 176, 136, 8); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill(); }
     ctx.restore();
@@ -3618,7 +3889,7 @@
     var x = num(st.x, 0), y = num(st.y, 0);
     ctx.save();
     var wsI = imgOk('upgrade-card');
-    if (wsI) pic(ctx, 'upgrade-card', x, y, 176, 136);
+    if (wsI) placeOpq(ctx, 'upgrade-card', x, y, x + 176, y + 136); // 不透明範圍對到整張卡(標籤約 y+103~128)
     else {
       board(ctx, x, y, 176, 136, '#33263a');
       ctx.fillStyle = '#1f1626'; ctx.fillRect(x + 8, y + 8, 160, 90);
@@ -3626,7 +3897,7 @@
       anvil(ctx, x + 84, y + 60, 1.25);
       rr(ctx, x + 6, y + 106, 164, 28, 4); ctx.fillStyle = K.parch; ctx.fill();
     }
-    text(ctx, '升級所', x + 88, y + 120.5, 14, K.ink, 'center', true);
+    text(ctx, '升級所', x + 88, y + (wsI ? 115.5 : 120.5), 14, K.ink, 'center', true);
     if (st.allDone === true) bigCardTag(ctx, x, y, '全解鎖', false);
     else if (st.anyAffordable === true) bangMark(ctx, x + 160, y + 18);
     if (st.selected === true) selFrame(ctx, x, y, 176, 136);
@@ -3642,7 +3913,7 @@
     ctx.save(); ctx.translate(x + 88, y + 56); ctx.rotate(-8 * Math.PI / 180);
     ctx.lineWidth = 1.5; ctx.strokeStyle = K.edge; // 吊繩
     var pqk = gray ? 'plaque-sold' : 'plaque-done', pqi = imgOk(pqk);
-    if (pqi) pic(ctx, pqk, -70, -20, 140, 40);
+    if (pqi) placeOpq(ctx, pqk, -70, -20, 70, 20);
     else {
       ctx.beginPath(); ctx.moveTo(-50, -20); ctx.lineTo(-38, -34); ctx.moveTo(50, -20); ctx.lineTo(38, -34); ctx.stroke();
       rr(ctx, -70 + 2, -20 + 3, 140, 40, 6); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
@@ -3677,11 +3948,11 @@
     var x = num(st.x, 0), y = num(st.y, 0), sold = st.soldOut === true;
     ctx.save();
     var shI = imgOk('shop-card');
-    if (shI) pic(ctx, 'shop-card', x, y, 176, 136);
+    if (shI) placeOpq(ctx, 'shop-card', x, y, x + 176, y + 136); // 不透明範圍對到整張卡(標籤約 y+102~128)
     else { board(ctx, x, y, 176, 136, '#3a2a1f'); shopStall(ctx, x, y); }
     if (sold) { ctx.fillStyle = 'rgba(8,6,4,0.55)'; ctx.fillRect(x + 8, y + 8, 160, 90); }
     if (!shI) { ctx.lineWidth = 2; ctx.strokeStyle = K.edge; ctx.strokeRect(x + 7, y + 7, 162, 92); rr(ctx, x + 6, y + 106, 164, 28, 4); ctx.fillStyle = K.parch; ctx.fill(); }
-    text(ctx, '商店', x + 88, y + 120.5, 14, K.ink, 'center', true);
+    text(ctx, '商店', x + 88, y + (shI ? 115.5 : 120.5), 14, K.ink, 'center', true);
     if (sold) bigCardTag(ctx, x, y, '已售完', true);
     else if (st.anyAffordable === true) bangMark(ctx, x + 160, y + 18);
     if (st.selected === true) selFrame(ctx, x, y, 176, 136);

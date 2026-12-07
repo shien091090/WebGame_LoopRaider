@@ -40,3 +40,4 @@ log:
 - 2026-12-07 垂直切片 RD 換上新素材
 - 2026-12-08 垂直切片依試玩回饋重產素材: goal-flag-reached, crack-wall-2, crack-wall-1, shieldman-broken, chest-open, thorn-attack, thorn-vine, frog-jump, nest-gate-open, bridge-plank, bridge-rail, stair-block, card-frame-cleared, card-frame-final, hud-heart-empty, lock-gray, plaque-sold, sound-off
 - 2026-12-08 垂直切片第1輪 game 修 bug 完成
+- 2026-12-08 垂直切片第1輪 game 修 bug 完成

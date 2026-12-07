@@ -1,0 +1,78 @@
+{
+ "bg-cliff": {
+  "id": "C",
+  "note": ""
+ },
+ "bg-forest": {
+  "id": "B",
+  "note": ""
+ },
+ "bg-mine": {
+  "id": "C",
+  "note": ""
+ },
+ "bg-salt": {
+  "id": "C",
+  "note": ""
+ },
+ "title-bg": {
+  "id": "C",
+  "note": ""
+ },
+ "ending-night": {
+  "id": "C",
+  "note": ""
+ },
+ "hero-sword-idle": {
+  "id": "A",
+  "note": ""
+ },
+ "hero-hunter-idle": {
+  "id": "B",
+  "note": ""
+ },
+ "hero-bomber-idle": {
+  "id": "B",
+  "note": ""
+ },
+ "boar-walk": {
+  "id": "A",
+  "note": ""
+ },
+ "ram-walk": {
+  "id": "A",
+  "note": ""
+ },
+ "hawk-fly": {
+  "id": "C",
+  "note": ""
+ },
+ "lizard-crawl": {
+  "id": "B",
+  "note": ""
+ },
+ "brood-forest": {
+  "id": "C",
+  "note": ""
+ },
+ "brood-cliff": {
+  "id": "C",
+  "note": ""
+ },
+ "brood-mine": {
+  "id": "C",
+  "note": ""
+ },
+ "colossus-head": {
+  "id": "B",
+  "note": ""
+ },
+ "title-warehouse": {
+  "id": "A",
+  "note": ""
+ },
+ "map-bg": {
+  "id": "B",
+  "note": ""
+ }
+}

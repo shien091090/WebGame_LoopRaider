@@ -372,8 +372,8 @@ window.SLICE_ASSETS = {
   "src": "assets/crack-wall-1.png",
   "w": 40,
   "h": 40,
-  "imgW": 80,
-  "imgH": 78,
+  "imgW": 78,
+  "imgH": 80,
   "kind": "圖片"
  },
  "bridge-plank": {
@@ -381,7 +381,7 @@ window.SLICE_ASSETS = {
   "w": 40,
   "h": 40,
   "imgW": 80,
-  "imgH": 73,
+  "imgH": 78,
   "kind": "圖片"
  },
  "bridge-rail": {
@@ -436,8 +436,8 @@ window.SLICE_ASSETS = {
   "src": "assets/nest-gate-open.png",
   "w": 80,
   "h": 80,
-  "imgW": 160,
-  "imgH": 154,
+  "imgW": 149,
+  "imgH": 160,
   "kind": "圖片"
  },
  "sign-shortcut": {
@@ -508,7 +508,7 @@ window.SLICE_ASSETS = {
   "src": "assets/chest-open.png",
   "w": 40,
   "h": 36,
-  "imgW": 74,
+  "imgW": 77,
   "imgH": 72,
   "kind": "圖片"
  },
@@ -524,7 +524,7 @@ window.SLICE_ASSETS = {
   "src": "assets/goal-flag-reached.png",
   "w": 40,
   "h": 80,
-  "imgW": 75,
+  "imgW": 63,
   "imgH": 160,
   "kind": "圖片"
  },
@@ -693,7 +693,7 @@ window.SLICE_ASSETS = {
   "w": 32,
   "h": 28,
   "imgW": 64,
-  "imgH": 49,
+  "imgH": 52,
   "kind": "圖片"
  },
  "bee": {
@@ -717,14 +717,14 @@ window.SLICE_ASSETS = {
   "w": 40,
   "h": 48,
   "imgW": 80,
-  "imgH": 95,
+  "imgH": 96,
   "kind": "圖片"
  },
  "thorn-vine": {
   "src": "assets/thorn-vine.png",
   "w": 140,
   "h": 16,
-  "imgW": 100,
+  "imgW": 130,
   "imgH": 32,
   "kind": "圖片"
  },
@@ -788,7 +788,7 @@ window.SLICE_ASSETS = {
   "src": "assets/shieldman-broken.png",
   "w": 40,
   "h": 40,
-  "imgW": 78,
+  "imgW": 76,
   "imgH": 80,
   "kind": "圖片"
  },
@@ -1157,7 +1157,7 @@ window.SLICE_ASSETS = {
   "w": 24,
   "h": 28,
   "imgW": 48,
-  "imgH": 55,
+  "imgH": 56,
   "kind": "圖片"
  },
  "lock-gold": {
@@ -1180,7 +1180,7 @@ window.SLICE_ASSETS = {
   "src": "assets/card-frame-cleared.png",
   "w": 176,
   "h": 136,
-  "imgW": 343,
+  "imgW": 348,
   "imgH": 272,
   "kind": "圖片"
  },
@@ -1189,7 +1189,7 @@ window.SLICE_ASSETS = {
   "w": 176,
   "h": 136,
   "imgW": 352,
-  "imgH": 272,
+  "imgH": 261,
   "kind": "圖片"
  },
  "card-slot": {
@@ -1228,7 +1228,7 @@ window.SLICE_ASSETS = {
   "src": "assets/plaque-sold.png",
   "w": 140,
   "h": 40,
-  "imgW": 254,
+  "imgW": 255,
   "imgH": 80,
   "kind": "圖片"
  },

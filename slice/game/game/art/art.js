@@ -349,6 +349,15 @@
     'ui-roller':[109,28,0,11,109,15,54.5],
     'upgrade-card':[352,264,33,16,322,247,177.5]
   };
+  // 試玩 2 修浮空: 上面 OPQ 用 alpha > 24 量底邊, 腳底那一圈半透明邊(alpha 24~128 的陰影 / 反鋸齒列)會被算成「腳底」, 圖縮小後腳底就比實體高。
+  // 站在地上的物件改用「至少 2 個 alpha > 128 的像素」的最後一列當底邊(單位 = 圖的像素, 圖是 2 倍圖所以每格約 0.5 邏輯像素); 素材換新版要重量。
+  var FOOTFIX = {
+    'boar-walk':52, 'brood-cliff-pant':96, 'brood-cliff-spit':110, 'brood-forest-charge':92, 'brood-forest':96, 'chest-closed':59,
+    'frog-crouch':48, 'frog-jump':48, 'hero-bomber-idle':63, 'hero-bomber-jump':66, 'hero-bomber-run':63, 'hero-hunter-cheer':73,
+    'hero-hunter-idle':70, 'hero-hunter-jump':73, 'hero-hunter-run':70, 'hero-sword-idle':62, 'lair-egg':37, 'ram-butt':59, 'ram-walk':70,
+    'shieldman-broken':74, 'sign-shortcut':85, 'spike-forest':34, 'spike-mine':35, 'spike-rock':28
+  };
+  Object.keys(FOOTFIX).forEach(function (k) { if (OPQ[k]) OPQ[k][5] = FOOTFIX[k]; });
   // 各物件群組畫出來的大小 = 換素材前程式版實際畫出的範圍(Node vm + 記錄座標的假 canvas 量, 原點 = 判定框中心, 圖朝右):
   //   b = 基準狀態圖, t = 程式版範圍 [左, 上, 右, 下], mode: 'gm' 寬高縮放比取幾何平均(預設)/ 'h' 依高度
   //   ax: 水平對位 'frame' 以圖框中心(預設, 不同動作的圖共用同一個框)/ 'foot' 以腳底中心(旗、寶箱、盾兵: 各圖裁邊不同)
@@ -371,7 +380,7 @@
     broodForest: { b: 'brood-forest', t: [-26.8, -25, 32.2, 27], by: 28, keys: ['brood-forest', 'brood-forest-charge', 'brood-forest-stun'] },
     broodCliff: { b: 'brood-cliff', t: [-33.5, -22, 32.7, 28], by: 28, keys: ['brood-cliff', 'brood-cliff-spit', 'brood-cliff-pant'] },
     broodMine: { b: 'brood-mine', t: [-30.7, -14.7, 31.5, 27.8], by: 28, keys: ['brood-mine', 'brood-mine-erupt', 'brood-mine-stuck'] },
-    chest: { b: 'chest-closed', t: [-17.9, -14.9, 17.9, 17.9], by: 17, ax: 'foot', keys: ['chest-closed', 'chest-open'] },
+    chest: { b: 'chest-closed', t: [-17.9, -14.9, 17.9, 17.9], by: 18, ax: 'foot', keys: ['chest-closed', 'chest-open'] },
     flag: { b: 'goal-flag', t: [-18, -39.5, 19.8, 40], by: 40, mode: 'h', ax: 'foot', keys: ['goal-flag', 'goal-flag-reached'] },
     matWood: { b: 'mat-wood', t: [-11.8, -9.9, 11.8, 9.9], ay: 'center', keys: ['mat-wood'] },
     matStone: { b: 'mat-stone', t: [-9.9, -10.3, 9.9, 10.6], ay: 'center', keys: ['mat-stone'] },
@@ -1477,7 +1486,8 @@
     if (simple) { poly(ctx, [x - 20, y + 20, x - 13, y, x - 7, y + 20, x, y, x + 7, y + 20, x + 13, y, x + 20, y + 20]); ctx.fillStyle = PAL.spikeTip; ctx.fill(); ctx.restore(); return; }
     ctx.lineJoin = 'round';
     var spk = (key === 'forest' || key === 'lair') ? 'spike-forest' : ((key === 'cliff' || key === 'salt') ? 'spike-rock' : 'spike-mine');
-    if (imgOk(spk)) { pic(ctx, spk, x - 20, y, 40, 20); ctx.restore(); return; }
+    // 不透明範圍對到 40×20 的下半格(整張圖塞進去會讓尖刺底部離地 2~3px); 底邊 y + 20 = 下方地形頂面
+    if (imgOk(spk)) { placeOpq(ctx, spk, x - 20, y, x + 20, y + 20); ctx.restore(); return; }
     if (key === 'forest' || key === 'lair') { // 荊棘: 彎刺藤 + 紅尖
       ctx.strokeStyle = '#4a3a1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 20, y + 17); ctx.bezierCurveTo(x - 8, y + 10, x + 6, y + 22, x + 20, y + 15); ctx.stroke();
       for (i = 0; i < 4; i++) { var cx = x - 15 + i * 10; poly(ctx, [cx - 4, y + 17, cx + 1, y + 1, cx + 4, y + 16]); ctx.fillStyle = '#6a5a2a'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#1a1408'; ctx.stroke(); poly(ctx, [cx - 0.8, y + 6, cx + 1, y + 1, cx + 2, y + 6]); ctx.fillStyle = PAL.spikeTip; ctx.fill(); }

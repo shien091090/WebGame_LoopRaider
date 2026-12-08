@@ -31,9 +31,9 @@
 
 ## sword-idle — 劍士待機
 素材: hero-sword-idle
-做法: 簡單
-影格: 0
-說明: subtle breathing scale (already in code); cape sway by slight shear
+做法: 序列圖
+影格: 4
+說明: idle breathing loop of the chibi swordsman, facing right, 4 frames, loops seamlessly; body rises and settles slightly, red cape sways gently, golden sword held relaxed at the side; feet stay planted on the same ground line
 批次: 1
 
 ## sword-jump — 劍士跳躍
@@ -66,9 +66,9 @@
 
 ## hunter-idle — 獵人待機
 素材: hero-hunter-idle
-做法: 簡單
-影格: 0
-說明: breathing scale; the two glowing eyes in the hood blink by code (short alpha dip)
+做法: 序列圖
+影格: 4
+說明: idle breathing loop of the chibi teal-hooded hunter, facing right, 4 frames, loops seamlessly; body rises and settles slightly, cloak hem sways, the two glowing eyes in the hood blink once (closed on one frame), bow held relaxed; feet stay planted on the same ground line
 批次: 1
 
 ## hunter-jump — 獵人跳躍
@@ -108,9 +108,9 @@
 
 ## bomber-idle — 炸彈工待機
 素材: hero-bomber-idle
-做法: 簡單
-影格: 0
-說明: breathing scale; the fuse spark on the held bomb flickers by code
+做法: 序列圖
+影格: 4
+說明: idle breathing loop of the chibi orange barrel-bodied bomber, facing right, 4 frames, loops seamlessly; round body bobs and squashes slightly, goggles glint, the fuse spark on the held bomb flickers to a different shape each frame; feet stay planted on the same ground line
 批次: 1
 
 ## bomber-jump — 炸彈工跳躍
@@ -157,16 +157,16 @@
 
 ## bee-fly — 射手蜂飛行與瞄準
 素材: bee
-做法: 簡單
-影格: 0
-說明: hover bob + fast wing-flap squash (already in code); aim = tilt + orange tint + glowing stinger
+做法: 序列圖
+影格: 4
+說明: hover loop of the shooter bee, facing right, 4 frames, loops seamlessly; wings flap fully up, mid, fully down, mid; body bobs slightly, stinger pointing forward-down; aiming is shown by code (tilt + orange tint + glow) on these same frames
 批次: 1
 
 ## thorn-whip — 刺藤花掃鞭
 素材: thorn-attack
-做法: 簡單
-影格: 0
-說明: idle sway on thorn-idle; windup swaps to thorn-attack with a trembling squash; whip stretches the thorn-vine sprite outward (already in code)
+做法: 序列圖
+影格: 4
+說明: whip attack of the thorn flower, facing right, 4 frames: petals close and the stem coils back (windup), petals snap open with the stem leaning forward, stem lashing fully forward, recoiling back upright; roots stay fixed on the same ground line; the long vine whip is a separate sprite stretched by code
 批次: 1
 
 ## ram-walk — 岩角羊巡邏
@@ -185,9 +185,9 @@
 
 ## ram-windup-stagger — 岩角羊預備與踉蹌
 素材: ram-walk
-做法: 簡單
-影格: 0
-說明: windup = squash + shake + dust puffs; stagger = wobble + stun stars (already in code)
+做法: 序列圖
+影格: 4
+說明: the white woolly ram with golden curled horns, facing right, 4 frames: frames 1-2 windup (head lowered, front hoof scraping the ground, then body pulled back ready to charge), frames 3-4 stagger after hitting a wall (dazed with head tilted and eyes swirled, legs wobbling); feet stay on the same ground line; stun stars drawn by code
 批次: 1
 
 ## hawk-fly — 俯衝鷹盤旋
@@ -213,30 +213,30 @@
 
 ## lizard-throw — 落石蜥丟石
 素材: lizard-throw
-做法: 簡單
-影格: 0
-說明: windup holds the throw sprite with a squash; release = short tail flick rotation (rock is a separate sprite)
+做法: 序列圖
+影格: 4
+說明: the small orange lizard hanging upside-down from a ceiling above it, facing right, 4 frames: holds a rock and pulls it back with the tail curled, swings the arm down, releases (empty hand, rock is a separate sprite), tail flicks back to rest; gripping feet stay on the same ceiling line
 批次: 1
 
 ## shieldman-walk — 盾兵行走
 素材: shieldman
-做法: 簡單
-影格: 0
-說明: walk bob and slight rock (already in code); block = shield nudge back + spark lines; shield-broken state swaps to shieldman-broken with code-drawn shards
+做法: 序列圖
+影格: 4
+說明: walk cycle of the miner shieldman with helmet and headlamp, facing right, 4 frames, loops seamlessly; legs alternate steps, body bobs, big shield held in front stays at the same height and angle, headlamp beam steady; feet stay on the same ground line; blocking sparks and the broken-shield state are handled by code / the shieldman-broken sprite
 批次: 1
 
 ## beetle-crawl — 爆炸甲蟲爬行與引信
 素材: beetle
-做法: 簡單
-影格: 0
-說明: crawl bob (already in code); fuse = swelling scale + accelerating white blink + orange glow
+做法: 序列圖
+影格: 4
+說明: crawl cycle of the exploding beetle, facing right, 4 frames, loops seamlessly; six short legs scuttle in alternating triples, shell bobs, the fuse on its back sparks to a different shape each frame; feet stay on the same ground line; the swelling and white blinking before it explodes are done by code
 批次: 1
 
 ## bat-flap — 蝙蝠拍翅
 素材: bat
-做法: 簡單
-影格: 0
-說明: fast flap by vertical squash + hover bob (already in code); sprite is only 24x20, frames would not read
+做法: 序列圖
+影格: 4
+說明: wing-flap loop of the small cave bat, facing right, 4 frames, loops seamlessly; wings fully up, mid, fully down, mid; body bobs slightly; keep shapes bold and simple because it is drawn very small in game
 批次: 1
 
 ## brood-forest-walk — 巨牙獸母巡邏
@@ -311,9 +311,9 @@
 
 ## chest-open — 寶箱打開
 素材: chest-open
-做法: 簡單
-影格: 0
-說明: on open: closed chest squashes, pops up, swaps to the open sprite with a short white flash; closed chest idles with a sparkle twinkle
+做法: 序列圖
+影格: 4
+說明: the treasure chest opening, facing the camera like the chest-closed sprite, 4 frames: closed chest, lid lifting slightly with golden light leaking from the gap, lid half open with bright glow, lid fully open showing the inside (matches chest-open); the chest body (bottom part) keeps exactly the same size and position in every frame; plays once
 批次: 1
 
 ## goal-flag-wave — 終點旗飄動

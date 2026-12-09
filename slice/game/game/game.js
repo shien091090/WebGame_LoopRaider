@@ -11,6 +11,14 @@ var PW = 28, PH = 36;
 
 // 規格與 interface 都沒有、需要的圖形: 集中在這裡(目前沒有需要的)
 var Placeholder = {
+  // 測試模式角落小字(?test=1 才畫): 設計區左下角, 半透明黑底 + 黃字
+  drawTestBadge: function (c) {
+    if (!TEST_MODE) return;
+    c.save(); c.font = 'bold 12px sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+    c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(4, H - 22, 66, 18);
+    c.fillStyle = '#ffd84a'; c.fillText('測試模式', 9, H - 13);
+    c.restore();
+  },
   // 礦坑背景壓暗(試玩回報 9): 疊在背景之上、地形之下, 只蓋設計區 0~W × 0~H; 其他主題不疊
   bgDim: { mine: 0.5 },
   drawBgDim: function (c, theme) {
@@ -27,14 +35,19 @@ var SHOP = [
   { type: 'gear', cost: 150, max: 6 }, { type: 'bagWood', cost: 70, max: 4 }, { type: 'bagStone', cost: 70, max: 4 },
   { type: 'coreLamp', cost: 70, max: 4 }, { type: 'glove', cost: 100, max: 4 }, { type: 'horn', cost: 120, max: 4 }
 ];
-var SITE_COST = [[3, 20, 40], [3, 40, 80], [16, 50, 80], [30, 100, 200], [30, 120, 250], [40, 200, 260], [60, 300, 400], [0, 0, 0]];
-var UNLOCK_COST = [0, 10, 30, 50, 150, 450, 700, 0];
+// 測試模式: 網址帶 ?test=1 時所有素材花費(> 0 的)一律 1; 不帶參數時 tc() 原值回傳。只改花費常數, 不碰存檔格式
+var TEST_MODE = (function () { try { return /[?&]test=1(&|$)/.test(window.location.search); } catch (e) { return false; } })();
+function tc(n) { return TEST_MODE && n > 0 ? 1 : n; }
+function tcArr(a) { return a.map(tc); }
+SHOP.forEach(function (s) { s.cost = tc(s.cost); });
+var SITE_COST = [[3, 20, 40], [3, 40, 80], [16, 50, 80], [30, 100, 200], [30, 120, 250], [40, 200, 260], [60, 300, 400], [0, 0, 0]].map(tcArr);
+var UNLOCK_COST = tcArr([0, 10, 30, 50, 150, 450, 700, 0]);
 var PARENTS = [[], [0], [0], [1], [1], [2], [2], [3, 4, 5, 6]];
 // 關卡卡片 0~7; 營地建築卡 8 = 升級所、9 = 商店
 var CARD_POS = [[392, 281], [616, 131], [616, 431], [840, 56], [840, 206], [840, 356], [840, 506], [1064, 281], [62, 150], [62, 430]];
 var UP_SPEED = [1, 1.08, 1.16, 1.24], UP_CD = [1, 0.85, 0.7, 0.55], UP_HP = [3, 4, 5, 6];
-var SPEED_COST = [10, 100, 500], HP_COST = [20, 300, 600], CD_COST = [15, 150, 300], ATK_COST = [50, 200, 500];
-var RECRUIT_COST = 50;
+var SPEED_COST = tcArr([10, 100, 500]), HP_COST = tcArr([20, 300, 600]), CD_COST = tcArr([15, 150, 300]), ATK_COST = tcArr([50, 200, 500]);
+var RECRUIT_COST = tc(50);
 var CLS = { sword: { speed: 260 }, hunter: { speed: 270 }, bomber: { speed: 230 } };
 var CLS_LIST = ['sword', 'hunter', 'bomber'];
 var THEMES = ['forest', 'forest', 'forest', 'cliff', 'cliff', 'mine', 'mine', 'salt'];
@@ -2791,6 +2804,7 @@ function renderWorld(c) {
     Art.drawEnding(c, { t: Math.min(14, G.ending.t), totalTime: r1(G.endTime || G.gt), kills: G.kills, totals: endTotals() });
   }
   drawSoundIcon(c);
+  Placeholder.drawTestBadge(c);
 }
 
 // ---------------------------------------------------------------- 主迴圈

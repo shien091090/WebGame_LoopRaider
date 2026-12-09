@@ -507,8 +507,8 @@ window.SLICE_ASSETS = {
  "chest-open": {
   "src": "assets/chest-open.png",
   "frames": 4,
-  "fw": 54,
-  "fh": 72,
+  "fw": 116,
+  "fh": 156,
   "asset": "chest-open",
   "w": 40,
   "h": 36
@@ -668,8 +668,8 @@ window.SLICE_ASSETS = {
  "boar-walk": {
   "src": "assets/boar-walk.png",
   "frames": 6,
-  "fw": 32,
-  "fh": 64,
+  "fw": 120,
+  "fh": 240,
   "asset": "boar-walk",
   "w": 48,
   "h": 32
@@ -677,8 +677,8 @@ window.SLICE_ASSETS = {
  "boar-charge": {
   "src": "assets/boar-charge.png",
   "frames": 4,
-  "fw": 48,
-  "fh": 64,
+  "fw": 112,
+  "fh": 150,
   "asset": "boar-charge",
   "w": 48,
   "h": 32
@@ -734,8 +734,8 @@ window.SLICE_ASSETS = {
  "ram-walk": {
   "src": "assets/ram-walk.png",
   "frames": 6,
-  "fw": 36,
-  "fh": 72,
+  "fw": 113,
+  "fh": 227,
   "asset": "ram-walk",
   "w": 44,
   "h": 36
@@ -743,8 +743,8 @@ window.SLICE_ASSETS = {
  "ram-butt": {
   "src": "assets/ram-butt.png",
   "frames": 4,
-  "fw": 54,
-  "fh": 72,
+  "fw": 162,
+  "fh": 216,
   "asset": "ram-butt",
   "w": 44,
   "h": 36
@@ -752,8 +752,8 @@ window.SLICE_ASSETS = {
  "hawk-fly": {
   "src": "assets/hawk-fly.png",
   "frames": 6,
-  "fw": 28,
-  "fh": 56,
+  "fw": 110,
+  "fh": 220,
   "asset": "hawk-fly",
   "w": 40,
   "h": 28
@@ -769,8 +769,8 @@ window.SLICE_ASSETS = {
  "lizard-crawl": {
   "src": "assets/lizard-crawl.png",
   "frames": 4,
-  "fw": 36,
-  "fh": 48,
+  "fw": 126,
+  "fh": 169,
   "asset": "lizard-crawl",
   "w": 36,
   "h": 24
@@ -778,8 +778,8 @@ window.SLICE_ASSETS = {
  "lizard-throw": {
   "src": "assets/lizard-throw.png",
   "frames": 4,
-  "fw": 36,
-  "fh": 48,
+  "fw": 103,
+  "fh": 137,
   "asset": "lizard-throw",
   "w": 36,
   "h": 24
@@ -827,8 +827,8 @@ window.SLICE_ASSETS = {
  "brood-forest-charge": {
   "src": "assets/brood-forest-charge.png",
   "frames": 4,
-  "fw": 84,
-  "fh": 112,
+  "fw": 171,
+  "fh": 229,
   "asset": "brood-forest-charge",
   "w": 64,
   "h": 56
@@ -852,8 +852,8 @@ window.SLICE_ASSETS = {
  "brood-cliff-spit": {
   "src": "assets/brood-cliff-spit.png",
   "frames": 4,
-  "fw": 84,
-  "fh": 112,
+  "fw": 148,
+  "fh": 198,
   "asset": "brood-cliff-spit",
   "w": 64,
   "h": 56
@@ -1261,8 +1261,8 @@ window.SLICE_ASSETS = {
  "sword-run": {
   "src": "assets/sword-run.png",
   "frames": 6,
-  "fw": 40,
-  "fh": 80,
+  "fw": 119,
+  "fh": 239,
   "asset": "hero-sword-run",
   "w": 40,
   "h": 40
@@ -1270,8 +1270,8 @@ window.SLICE_ASSETS = {
  "sword-slash": {
   "src": "assets/sword-slash.png",
   "frames": 4,
-  "fw": 60,
-  "fh": 80,
+  "fw": 142,
+  "fh": 189,
   "asset": "hero-sword-slash",
   "w": 40,
   "h": 40
@@ -1279,8 +1279,8 @@ window.SLICE_ASSETS = {
  "sword-idle": {
   "src": "assets/sword-idle.png",
   "frames": 4,
-  "fw": 60,
-  "fh": 80,
+  "fw": 118,
+  "fh": 158,
   "asset": "hero-sword-idle",
   "w": 40,
   "h": 40
@@ -1288,8 +1288,8 @@ window.SLICE_ASSETS = {
  "hunter-run": {
   "src": "assets/hunter-run.png",
   "frames": 6,
-  "fw": 40,
-  "fh": 80,
+  "fw": 120,
+  "fh": 240,
   "asset": "hero-hunter-run",
   "w": 40,
   "h": 40
@@ -1297,8 +1297,8 @@ window.SLICE_ASSETS = {
  "hunter-shoot": {
   "src": "assets/hunter-shoot.png",
   "frames": 4,
-  "fw": 60,
-  "fh": 80,
+  "fw": 104,
+  "fh": 139,
   "asset": "hero-hunter-shoot",
   "w": 40,
   "h": 40
@@ -1306,8 +1306,8 @@ window.SLICE_ASSETS = {
  "hunter-idle": {
   "src": "assets/hunter-idle.png",
   "frames": 4,
-  "fw": 60,
-  "fh": 80,
+  "fw": 133,
+  "fh": 178,
   "asset": "hero-hunter-idle",
   "w": 40,
   "h": 40
@@ -1315,8 +1315,8 @@ window.SLICE_ASSETS = {
  "bomber-run": {
   "src": "assets/bomber-run.png",
   "frames": 6,
-  "fw": 40,
-  "fh": 80,
+  "fw": 110,
+  "fh": 221,
   "asset": "hero-bomber-run",
   "w": 40,
   "h": 40
@@ -1324,8 +1324,8 @@ window.SLICE_ASSETS = {
  "bomber-throw": {
   "src": "assets/bomber-throw.png",
   "frames": 4,
-  "fw": 60,
-  "fh": 80,
+  "fw": 113,
+  "fh": 151,
   "asset": "hero-bomber-throw",
   "w": 40,
   "h": 40
@@ -1333,8 +1333,8 @@ window.SLICE_ASSETS = {
  "bomber-idle": {
   "src": "assets/bomber-idle.png",
   "frames": 4,
-  "fw": 60,
-  "fh": 80,
+  "fw": 124,
+  "fh": 166,
   "asset": "hero-bomber-idle",
   "w": 40,
   "h": 40
@@ -1342,8 +1342,8 @@ window.SLICE_ASSETS = {
  "bee-fly": {
   "src": "assets/bee-fly.png",
   "frames": 4,
-  "fw": 48,
-  "fh": 64,
+  "fw": 105,
+  "fh": 140,
   "asset": "bee",
   "w": 32,
   "h": 32
@@ -1351,8 +1351,8 @@ window.SLICE_ASSETS = {
  "thorn-whip": {
   "src": "assets/thorn-whip.png",
   "frames": 4,
-  "fw": 72,
-  "fh": 96,
+  "fw": 119,
+  "fh": 160,
   "asset": "thorn-attack",
   "w": 40,
   "h": 48
@@ -1360,8 +1360,8 @@ window.SLICE_ASSETS = {
  "ram-windup-stagger": {
   "src": "assets/ram-windup-stagger.png",
   "frames": 4,
-  "fw": 54,
-  "fh": 72,
+  "fw": 127,
+  "fh": 169,
   "asset": "ram-walk",
   "w": 44,
   "h": 36
@@ -1369,8 +1369,8 @@ window.SLICE_ASSETS = {
  "shieldman-walk": {
   "src": "assets/shieldman-walk.png",
   "frames": 4,
-  "fw": 60,
-  "fh": 80,
+  "fw": 131,
+  "fh": 176,
   "asset": "shieldman",
   "w": 40,
   "h": 40
@@ -1378,8 +1378,8 @@ window.SLICE_ASSETS = {
  "beetle-crawl": {
   "src": "assets/beetle-crawl.png",
   "frames": 4,
-  "fw": 36,
-  "fh": 48,
+  "fw": 117,
+  "fh": 157,
   "asset": "beetle",
   "w": 32,
   "h": 24
@@ -1387,8 +1387,8 @@ window.SLICE_ASSETS = {
  "bat-flap": {
   "src": "assets/bat-flap.png",
   "frames": 4,
-  "fw": 30,
-  "fh": 40,
+  "fw": 111,
+  "fh": 148,
   "asset": "bat",
   "w": 24,
   "h": 20
@@ -1396,8 +1396,8 @@ window.SLICE_ASSETS = {
  "brood-forest-walk": {
   "src": "assets/brood-forest-walk.png",
   "frames": 4,
-  "fw": 83,
-  "fh": 112,
+  "fw": 165,
+  "fh": 223,
   "asset": "brood-forest",
   "w": 64,
   "h": 56
@@ -1405,8 +1405,8 @@ window.SLICE_ASSETS = {
  "brood-cliff-walk": {
   "src": "assets/brood-cliff-walk.png",
   "frames": 4,
-  "fw": 84,
-  "fh": 112,
+  "fw": 186,
+  "fh": 249,
   "asset": "brood-cliff",
   "w": 64,
   "h": 56
@@ -1414,8 +1414,8 @@ window.SLICE_ASSETS = {
  "brood-mine-walk": {
   "src": "assets/brood-mine-walk.png",
   "frames": 4,
-  "fw": 84,
-  "fh": 112,
+  "fw": 202,
+  "fh": 270,
   "asset": "brood-mine",
   "w": 64,
   "h": 56

@@ -506,11 +506,12 @@ window.SLICE_ASSETS = {
  },
  "chest-open": {
   "src": "assets/chest-open.png",
+  "frames": 4,
+  "fw": 54,
+  "fh": 72,
+  "asset": "chest-open",
   "w": 40,
-  "h": 36,
-  "imgW": 77,
-  "imgH": 72,
-  "kind": "圖片"
+  "h": 36
  },
  "goal-flag": {
   "src": "assets/goal-flag.png",
@@ -666,19 +667,21 @@ window.SLICE_ASSETS = {
  },
  "boar-walk": {
   "src": "assets/boar-walk.png",
+  "frames": 6,
+  "fw": 32,
+  "fh": 64,
+  "asset": "boar-walk",
   "w": 48,
-  "h": 32,
-  "imgW": 93,
-  "imgH": 64,
-  "kind": "圖片"
+  "h": 32
  },
  "boar-charge": {
   "src": "assets/boar-charge.png",
+  "frames": 4,
+  "fw": 48,
+  "fh": 64,
+  "asset": "boar-charge",
   "w": 48,
-  "h": 32,
-  "imgW": 96,
-  "imgH": 63,
-  "kind": "圖片"
+  "h": 32
  },
  "frog-crouch": {
   "src": "assets/frog-crouch.png",
@@ -730,27 +733,30 @@ window.SLICE_ASSETS = {
  },
  "ram-walk": {
   "src": "assets/ram-walk.png",
+  "frames": 6,
+  "fw": 36,
+  "fh": 72,
+  "asset": "ram-walk",
   "w": 44,
-  "h": 36,
-  "imgW": 87,
-  "imgH": 72,
-  "kind": "圖片"
+  "h": 36
  },
  "ram-butt": {
   "src": "assets/ram-butt.png",
+  "frames": 4,
+  "fw": 54,
+  "fh": 72,
+  "asset": "ram-butt",
   "w": 44,
-  "h": 36,
-  "imgW": 88,
-  "imgH": 67,
-  "kind": "圖片"
+  "h": 36
  },
  "hawk-fly": {
   "src": "assets/hawk-fly.png",
+  "frames": 6,
+  "fw": 28,
+  "fh": 56,
+  "asset": "hawk-fly",
   "w": 40,
-  "h": 28,
-  "imgW": 80,
-  "imgH": 56,
-  "kind": "圖片"
+  "h": 28
  },
  "hawk-dive": {
   "src": "assets/hawk-dive.png",
@@ -762,19 +768,21 @@ window.SLICE_ASSETS = {
  },
  "lizard-crawl": {
   "src": "assets/lizard-crawl.png",
+  "frames": 4,
+  "fw": 36,
+  "fh": 48,
+  "asset": "lizard-crawl",
   "w": 36,
-  "h": 24,
-  "imgW": 70,
-  "imgH": 48,
-  "kind": "圖片"
+  "h": 24
  },
  "lizard-throw": {
   "src": "assets/lizard-throw.png",
+  "frames": 4,
+  "fw": 36,
+  "fh": 48,
+  "asset": "lizard-throw",
   "w": 36,
-  "h": 24,
-  "imgW": 72,
-  "imgH": 48,
-  "kind": "圖片"
+  "h": 24
  },
  "shieldman": {
   "src": "assets/shieldman.png",
@@ -818,11 +826,12 @@ window.SLICE_ASSETS = {
  },
  "brood-forest-charge": {
   "src": "assets/brood-forest-charge.png",
+  "frames": 4,
+  "fw": 84,
+  "fh": 112,
+  "asset": "brood-forest-charge",
   "w": 64,
-  "h": 56,
-  "imgW": 128,
-  "imgH": 107,
-  "kind": "圖片"
+  "h": 56
  },
  "brood-forest-stun": {
   "src": "assets/brood-forest-stun.png",
@@ -842,11 +851,12 @@ window.SLICE_ASSETS = {
  },
  "brood-cliff-spit": {
   "src": "assets/brood-cliff-spit.png",
+  "frames": 4,
+  "fw": 84,
+  "fh": 112,
+  "asset": "brood-cliff-spit",
   "w": 64,
-  "h": 56,
-  "imgW": 128,
-  "imgH": 112,
-  "kind": "圖片"
+  "h": 56
  },
  "brood-cliff-pant": {
   "src": "assets/brood-cliff-pant.png",
@@ -1247,5 +1257,167 @@ window.SLICE_ASSETS = {
   "imgW": 140,
   "imgH": 137,
   "kind": "圖片"
+ },
+ "sword-run": {
+  "src": "assets/sword-run.png",
+  "frames": 6,
+  "fw": 40,
+  "fh": 80,
+  "asset": "hero-sword-run",
+  "w": 40,
+  "h": 40
+ },
+ "sword-slash": {
+  "src": "assets/sword-slash.png",
+  "frames": 4,
+  "fw": 60,
+  "fh": 80,
+  "asset": "hero-sword-slash",
+  "w": 40,
+  "h": 40
+ },
+ "sword-idle": {
+  "src": "assets/sword-idle.png",
+  "frames": 4,
+  "fw": 60,
+  "fh": 80,
+  "asset": "hero-sword-idle",
+  "w": 40,
+  "h": 40
+ },
+ "hunter-run": {
+  "src": "assets/hunter-run.png",
+  "frames": 6,
+  "fw": 40,
+  "fh": 80,
+  "asset": "hero-hunter-run",
+  "w": 40,
+  "h": 40
+ },
+ "hunter-shoot": {
+  "src": "assets/hunter-shoot.png",
+  "frames": 4,
+  "fw": 60,
+  "fh": 80,
+  "asset": "hero-hunter-shoot",
+  "w": 40,
+  "h": 40
+ },
+ "hunter-idle": {
+  "src": "assets/hunter-idle.png",
+  "frames": 4,
+  "fw": 60,
+  "fh": 80,
+  "asset": "hero-hunter-idle",
+  "w": 40,
+  "h": 40
+ },
+ "bomber-run": {
+  "src": "assets/bomber-run.png",
+  "frames": 6,
+  "fw": 40,
+  "fh": 80,
+  "asset": "hero-bomber-run",
+  "w": 40,
+  "h": 40
+ },
+ "bomber-throw": {
+  "src": "assets/bomber-throw.png",
+  "frames": 4,
+  "fw": 60,
+  "fh": 80,
+  "asset": "hero-bomber-throw",
+  "w": 40,
+  "h": 40
+ },
+ "bomber-idle": {
+  "src": "assets/bomber-idle.png",
+  "frames": 4,
+  "fw": 60,
+  "fh": 80,
+  "asset": "hero-bomber-idle",
+  "w": 40,
+  "h": 40
+ },
+ "bee-fly": {
+  "src": "assets/bee-fly.png",
+  "frames": 4,
+  "fw": 48,
+  "fh": 64,
+  "asset": "bee",
+  "w": 32,
+  "h": 32
+ },
+ "thorn-whip": {
+  "src": "assets/thorn-whip.png",
+  "frames": 4,
+  "fw": 72,
+  "fh": 96,
+  "asset": "thorn-attack",
+  "w": 40,
+  "h": 48
+ },
+ "ram-windup-stagger": {
+  "src": "assets/ram-windup-stagger.png",
+  "frames": 4,
+  "fw": 54,
+  "fh": 72,
+  "asset": "ram-walk",
+  "w": 44,
+  "h": 36
+ },
+ "shieldman-walk": {
+  "src": "assets/shieldman-walk.png",
+  "frames": 4,
+  "fw": 60,
+  "fh": 80,
+  "asset": "shieldman",
+  "w": 40,
+  "h": 40
+ },
+ "beetle-crawl": {
+  "src": "assets/beetle-crawl.png",
+  "frames": 4,
+  "fw": 36,
+  "fh": 48,
+  "asset": "beetle",
+  "w": 32,
+  "h": 24
+ },
+ "bat-flap": {
+  "src": "assets/bat-flap.png",
+  "frames": 4,
+  "fw": 30,
+  "fh": 40,
+  "asset": "bat",
+  "w": 24,
+  "h": 20
+ },
+ "brood-forest-walk": {
+  "src": "assets/brood-forest-walk.png",
+  "frames": 4,
+  "fw": 83,
+  "fh": 112,
+  "asset": "brood-forest",
+  "w": 64,
+  "h": 56
+ },
+ "brood-cliff-walk": {
+  "src": "assets/brood-cliff-walk.png",
+  "frames": 4,
+  "fw": 84,
+  "fh": 112,
+  "asset": "brood-cliff",
+  "w": 64,
+  "h": 56
+ },
+ "brood-mine-walk": {
+  "src": "assets/brood-mine-walk.png",
+  "frames": 4,
+  "fw": 84,
+  "fh": 112,
+  "asset": "brood-mine",
+  "w": 64,
+  "h": 56
  }
 };

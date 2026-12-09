@@ -19,7 +19,7 @@
 素材: hero-sword-slash
 做法: 序列圖
 影格: 4
-說明: quick sword slash of the chibi swordsman, facing right, 4 frames: sword raised high behind the head, swinging down in front, sword fully extended forward at chest height, follow-through low; no slash arc effect (arc drawn by code); plays once in 0.15 s, also played reversed for the upward second swing
+說明: quick sword slash of the chibi swordsman, facing right, 4 frames: sword raised high behind the head, swinging down in front, sword fully extended forward at chest height, follow-through low; no slash arc effect (arc drawn by code); plays once in 0.15 s, also played reversed for the upward second swing PLAYBACK RULE (for RD): the attack animation has priority over run / idle / jump: when attacking while moving, play these attack frames while the character keeps moving, then return to the run (or idle) cycle.
 批次: 1
 
 ## sword-dash — 劍士衝刺
@@ -61,7 +61,7 @@
 素材: hero-hunter-shoot
 做法: 序列圖
 影格: 4
-說明: bow shot of the chibi hunter, facing right, 4 frames: raise bow, draw the string back with an arrow nocked, release (string snaps forward, arrow gone), recoil back to ready; plays once on every auto-shot (every 0.6 s)
+說明: bow shot of the chibi hunter, facing right, 4 frames: raise bow, draw the string back with an arrow nocked, release (string snaps forward, arrow gone), recoil back to ready; plays once on every auto-shot (every 0.6 s) PLAYBACK RULE (for RD): the attack animation has priority over run / idle / jump: when attacking while moving, play these attack frames while the character keeps moving, then return to the run (or idle) cycle.
 批次: 1
 
 ## hunter-idle — 獵人待機
@@ -96,7 +96,7 @@
 素材: hero-bomber-throw
 做法: 序列圖
 影格: 4
-說明: bomb throw of the chibi bomber, facing right, 4 frames: wind up with the bomb pulled back behind the body, arm swinging forward, release with arm stretched forward and up (no bomb in hand), recover; plays once per throw (bomb itself is a separate sprite)
+說明: bomb throw of the chibi bomber, facing right, 4 frames: wind up with the bomb pulled back behind the body, arm swinging forward, release with arm stretched forward and up (no bomb in hand), recover; plays once per throw (bomb itself is a separate sprite) PLAYBACK RULE (for RD): the attack animation has priority over run / idle / jump: when attacking while moving, play these attack frames while the character keeps moving, then return to the run (or idle) cycle.
 批次: 1
 
 ## bomber-wave — 炸彈工爆風擊退

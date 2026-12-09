@@ -405,6 +405,46 @@
     }
     FITC[k] = r; return r;
   }
+  // ---------- 序列圖(anim 模式): 橫向等寬切格 ----------
+  // manifest 裡有 frames 的素材是「橫排影格的 PNG」, 不能整張當單圖畫(畫了會是整排縮在一格裡)。
+  // SH[key] = [x, y, w, h, fw, fh, ay, ot]: 一整張圖畫在判定框中心原點的矩形(x, y, w, h)、來源每格 fw×fh(圖的像素)、
+  //   壓扁基準線 ay、不透明頂邊 ot(巢穴怪爪印用)。數字由 Node 腳本量出(各格 alpha > 128 的外框):
+  //   縮放比 = 讓「各格平均外框的面積」等於「同代號靜態圖在 FITG 群組下的不透明外框面積」; 水平以各格外框中心對齊靜態圖的不透明中心;
+  //   垂直依群組(腳底 / 中心 / 頂邊)用各格外框底(頂)中位數或中心平均對齊。素材換新版要重量。
+  var SH = {
+    'chest-open': [-34.44, -48.59, 67.84, 90.46, 54, 72, 18, -27.23],
+    'boar-walk': [-27.27, -52.63, 54.9, 109.81, 32, 64, 16, -16.6],
+    'boar-charge': [-28.64, -35.68, 56.38, 75.17, 48, 64, 16, -16.89],
+    'ram-walk': [-27.88, -51.02, 54.02, 108.03, 36, 72, 18, -16.51],
+    'ram-butt': [-26.49, -31.27, 56.61, 75.48, 54, 72, 18, -7.16],
+    'hawk-fly': [-23.68, -43.65, 41.47, 82.94, 28, 56, -0.7, -15.51],
+    'lizard-crawl': [-28.56, -38.21, 55.51, 74.02, 36, 48, -12, -13.54],
+    'lizard-throw': [-22.84, -27.78, 43.69, 58.25, 36, 48, -12, -12],
+    'brood-forest-charge': [-33.89, -39.97, 72.27, 96.36, 84, 112, 28, -19.32],
+    'brood-cliff-spit': [-42.3, -60.47, 84.45, 112.6, 84, 112, 28, -39.36],
+    'sword-run': [-23.93, -49.74, 50.18, 100.35, 40, 80, 18, -17.12],
+    'sword-slash': [-31.2, -48.1, 66.1, 88.14, 60, 80, 18, -19.46],
+    'sword-idle': [-25.69, -29.83, 48.64, 64.86, 60, 80, 18, -15.24],
+    'hunter-run': [-27.25, -47.99, 50.76, 101.53, 40, 80, 18, -15],
+    'hunter-shoot': [-22.99, -31.05, 47.47, 63.3, 60, 80, 18, -18.39],
+    'hunter-idle': [-26.5, -31.67, 51.38, 68.5, 60, 80, 18, -16.25],
+    'bomber-run': [-25.38, -46.15, 47.52, 95.04, 40, 80, 18, -16.45],
+    'bomber-throw': [-26.08, -36.77, 53.87, 71.83, 60, 80, 18, -22.4],
+    'bomber-idle': [-27.2, -31.31, 51.01, 68.01, 60, 80, 18, -15.16],
+    'bee-fly': [-24.69, -32.99, 48.83, 65.11, 48, 64, -1.2, -16.71],
+    'thorn-whip': [-23.38, -30.82, 50.6, 67.47, 72, 96, 24, -16.76],
+    'ram-windup-stagger': [-31.99, -45.67, 63.67, 84.89, 54, 72, 18, -22.09],
+    'shieldman-walk': [-24.35, -31.78, 50.93, 67.91, 60, 80, 20, -19.9],
+    'beetle-crawl': [-25.8, -34.24, 53.7, 71.6, 36, 48, 12, -8.88],
+    'bat-flap': [-22.08, -30.36, 43.8, 58.4, 30, 40, -0.8, -9.92],
+    'brood-forest-walk': [-34.38, -42.27, 72, 97.16, 83, 112, 28, -20.58],
+    'brood-cliff-walk': [-39.6, -44.8, 78.4, 104.53, 84, 112, 28, -18.67],
+    'brood-mine-walk': [-39.41, -38.53, 74.51, 99.35, 84, 112, 28, -13.69]
+  };
+  function sheetOk(k) { return !!SH[k] && imgOk(k); }
+  function nFrames(k) { return (ASSETS[k] && ASSETS[k].frames) || 1; }
+  // 依時間選格: fps 格 / 秒循環
+  function frameAt(t, fps, n) { return Math.floor(Math.max(0, num(t, 0)) * fps) % n; }
   // 把素材的「不透明範圍」直接對到目標矩形(邊緣件 / 面板外框 / 標籤用; 可非等比); flip = 水平翻轉(翻轉後的不透明範圍對到矩形)
   function placeOpq(ctx, k, x0, y0, x1, y1, flip, tint) {
     var o = OPQ[k], im = srcOf(k, tint);
@@ -441,8 +481,10 @@
     if (!imgOk(k)) return false;
     o = o || {};
     // 預設用 fitRect(不透明範圍對齊程式版大小、腳底貼判定框底邊); 沒登記的圖才用 manifest 的 w×h 置中
-    var fr = (o.w || o.h) ? null : fitRect(k), w, h, rx, ry, ayd;
-    if (fr) { w = fr.w; h = fr.h; rx = fr.x; ry = fr.y; ayd = fr.ay; }
+    // 序列圖(SH 有登記): 畫第 o.fi 格(預設 0); 其餘照 fitRect
+    var sh = SH[k], fr = (sh || o.w || o.h) ? null : fitRect(k), w, h, rx, ry, ayd, fi = 0;
+    if (sh) { rx = sh[0]; ry = sh[1]; w = sh[2]; h = sh[3]; ayd = sh[6]; fi = clamp(Math.floor(num(o.fi, 0)), 0, nFrames(k) - 1); }
+    else if (fr) { w = fr.w; h = fr.h; rx = fr.x; ry = fr.y; ayd = fr.ay; }
     else { w = o.w || aw(k); h = o.h || ah(k); rx = -w / 2; ry = -h / 2; ayd = h / 2; }
     ctx.save();
     ctx.translate(o.dx || 0, o.dy || 0);
@@ -450,10 +492,11 @@
     if (o.sx || o.sy) { var ay = o.ay === undefined ? ayd : o.ay; ctx.translate(0, ay); ctx.scale(o.sx || 1, o.sy || 1); ctx.translate(0, -ay); }
     if (f === -1) ctx.scale(-1, 1);
     if (CURB) { ctx.shadowColor = PAL.brood; ctx.shadowBlur = 9; }
-    ctx.drawImage(srcOf(k, o.tint || ((FL || FLB) ? 'white' : null)), rx, ry, w, h);
+    if (sh) ctx.drawImage(srcOf(k, o.tint || ((FL || FLB) ? 'white' : null)), fi * sh[4], 0, sh[4], sh[5], rx, ry, w, h);
+    else ctx.drawImage(srcOf(k, o.tint || ((FL || FLB) ? 'white' : null)), rx, ry, w, h);
     ctx.restore();
     if (CURB) { // 巢穴怪記號: 紫色外光(上面的陰影)+ 頭頂小紫爪印
-      ctx.save(); ctx.fillStyle = PAL.brood; ctx.translate(o.dx || 0, (o.dy || 0) + (fr ? fr.ot : -h / 2) - 3);
+      ctx.save(); ctx.fillStyle = PAL.brood; ctx.translate(o.dx || 0, (o.dy || 0) + (sh ? sh[7] : (fr ? fr.ot : -h / 2)) - 3);
       ell(ctx, 0, 1.5, 2.2, 1.7); ctx.fill(); circle(ctx, -3.2, -1, 1); ctx.fill(); circle(ctx, -1.1, -2.6, 1); ctx.fill(); circle(ctx, 1.1, -2.6, 1); ctx.fill(); circle(ctx, 3.2, -1, 1); ctx.fill();
       ctx.restore();
     }
@@ -514,6 +557,24 @@
     var p = o.pose || 'idle', k = heroKey(cls, p);
     if (!imgOk(k)) return false;
     var tint = o.tint ? (o.tint === '#ff6b6b' ? '#ff4a4a' : o.tint) : null, sw = o.swing || 0;
+    // 序列圖: 待機呼吸 / 跑步 / 主攻擊(攻擊優先於跑步與待機: game.js 的 pose 已依優先序給); 其餘姿勢走下面的單張圖
+    var shk = null, shf = 0, pt = o.pt === undefined ? nowS() : o.pt;
+    if (p === 'idle') { shk = cls + '-idle'; shf = frameAt(pt, 3.3, 4); }
+    else if (p === 'run') { shk = cls + '-run'; shf = frameAt(pt, 12, 6); }
+    else if ((cls === 'sword' && p === 'slash') || (cls === 'hunter' && (p === 'slash' || p === 'throw' || p === 'shoot')) || (cls === 'bomber' && (p === 'throw' || p === 'slash'))) {
+      var adur = cls === 'sword' ? 0.15 : (cls === 'hunter' ? 0.24 : 0.2), aq = o.pt === undefined ? 0 : clamp(pt / adur, 0, 0.999);
+      shk = cls === 'sword' ? 'sword-slash' : (cls === 'hunter' ? 'hunter-shoot' : 'bomber-throw');
+      shf = Math.floor(aq * 4);
+      if (cls === 'sword' && o.sidx === 1) shf = 3 - shf; // 第二下(由下往上)倒著播
+    }
+    if (shk && sheetOk(shk)) {
+      var shr = SH[shk];
+      ctx.save(); ctx.translate(0, 18);
+      if (f === -1) ctx.scale(-1, 1);
+      ctx.drawImage(srcOf(shk, tint), shf * shr[4], 0, shr[4], shr[5], shr[0], shr[1] - 18, shr[2], shr[3]);
+      ctx.restore();
+      return true;
+    }
     ctx.save(); ctx.translate(0, 18);
     if (p === 'run') { ctx.translate(0, -Math.abs(sw) * 0.5); ctx.rotate(f * 0.05 + sw * 0.012 * f); }
     else if (p === 'idle') ctx.scale(1, 1 + 0.015 * Math.sin(nowS() * 3));
@@ -1128,7 +1189,7 @@
     if (pose === 'dash' && !imgOk('hero-' + cls + '-dash')) { ctx.rotate(f * 0.2); ctx.scale(0.86, 0.86); }
     if (pose === 'hurt') { ctx.rotate(-f * 0.16); ctx.scale(0.86, 0.86); }
     if (pose === 'wave') { ctx.translate(0, 18); ctx.scale(1, 0.92); ctx.translate(0, -18); }
-    var o = { pose: pose, swing: 0 };
+    var o = { pose: pose, swing: 0, pt: pt, sidx: Math.round(num(st.swingIdx, 0)) === 1 ? 1 : 0 };
     if (pose === 'run') o.swing = Math.sin(pt * 18) * 3;
     if (pose === 'slash' && cls === 'sword') { // 劍身跟著刀鋒前緣擺: 0 由上往下、1 由下往上(±0.6 rad, 劍尖仍在框內)
       var sa = 0.6 * Math.sin(slashHead(Math.min(1, pt / 0.15)));
@@ -1842,17 +1903,27 @@
     ctx.restore();
   }
 
+  var CHEST_SEEN = {}; // 位置鍵 → -1(最近一次畫的是關著)/ 開啟動畫開始的系統時間
   function drawChest(ctx, st) {
     st = obj(st);
     var x = num(st.x, 0), y = num(st.y, 0), open = st.open === true, simple = scaleOf(ctx).rel < SIL;
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineWidth = 1.8; ctx.strokeStyle = '#2a1608';
     if (imgOk('chest-closed') && imgOk('chest-open')) {
+      var cks = Math.round(x) + ',' + Math.round(y);
       if (!open) {
+        CHEST_SEEN[cks] = -1; // 看過它關著: 之後變成開著時才從第 0 格播一次
         if (!simple) { var gl0 = 0.5 + 0.5 * Math.sin(nowS() * 4); ell(ctx, x, y + 2, 19, 15); ctx.fillStyle = 'rgba(255,214,90,' + (0.12 + 0.12 * gl0).toFixed(3) + ')'; ctx.fill(); }
         fitDraw(ctx, 'chest-closed', x, y);
         if (!simple) { var tw0 = 0.6 + 0.4 * Math.sin(nowS() * 5); star4(ctx, x + 14, y - 12, 3.5 * tw0 + 1); ctx.fillStyle = '#fff6c0'; ctx.fill(); }
-      } else fitDraw(ctx, 'chest-open', x, y);
+      } else {
+        // 序列圖 chest-open 4 格(0.12 秒一格, 只播一次, 停在第 3 格 = 開完用盡); 沒看過關著就直接顯示最後一格(縮圖 / 預覽不播)
+        if (CHEST_SEEN[cks] === -1) CHEST_SEEN[cks] = nowS();
+        var cfi = 3;
+        if (!simple && CHEST_SEEN[cks] !== undefined && sheetOk('chest-open')) cfi = clamp(Math.floor((nowS() - CHEST_SEEN[cks]) / 0.12), 0, 3);
+        if (sheetOk('chest-open')) { ctx.save(); ctx.translate(x, y); spr(ctx, 'chest-open', 1, { fi: cfi }); ctx.restore(); }
+        else fitDraw(ctx, 'chest-open', x, y);
+      }
       ctx.restore(); return;
     }
     if (!open) {
@@ -2019,9 +2090,10 @@
       if (imgOk('boar-walk')) {
         var bw0 = s === 'windup', bc0 = s === 'charge', bm0 = {};
         shadowE(ctx, 15, 19);
-        if (s === 'walk') { bm0.rot = f * Math.sin(t * 10) * 0.05; bm0.dy = -Math.abs(Math.sin(t * 10)) * 1.5; }
+        // 序列圖: 走路 6 格(10 格/秒)、衝撞 4 格(16 格/秒); 預備 / 暈眩停在走路第 0 格再加壓扁 / 搖晃
+        if (s === 'walk') bm0.fi = frameAt(t, 10, 6);
         else if (bw0) { bm0.sy = 0.86; bm0.sx = 1.06; bm0.dx = Math.sin(t * 50); }
-        else if (bc0) { bm0.rot = f * 0.06; bm0.dy = Math.sin(t * 24); }
+        else if (bc0) bm0.fi = frameAt(t, 16, 4);
         else if (s === 'stun') bm0.rot = Math.sin(t * 14) * 0.08;
         spr(ctx, bc0 ? 'boar-charge' : 'boar-walk', f, bm0);
         if (bw0) dustPuffs(ctx, f, 12);
@@ -2077,8 +2149,10 @@
     foe(ctx, st, 32, 32, '#f2c230', function (ctx, f, s, t, brood) {
       s = oneOf(s, ['fly', 'aim', 'flung'], 'fly');
       if (imgOk('bee')) {
-        var ba0 = s === 'aim', bf0 = Math.sin(t * 40);
-        spr(ctx, 'bee', f, { dy: Math.sin(t * 7) * 2, rot: ba0 ? f * 0.2 : 0, sx: 1 + 0.04 * bf0, sy: 1 - 0.04 * bf0, ay: 0, tint: ba0 ? '#ff8a2a' : null });
+        // 序列圖 bee-fly 4 格(16 格/秒振翅); 瞄準仍由程式傾斜 + 轉橘 + 尾針光點
+        var ba0 = s === 'aim', bf0 = Math.sin(t * 40), bk0 = imgOk('bee-fly');
+        spr(ctx, bk0 ? 'bee-fly' : 'bee', f, bk0 ? { dy: Math.sin(t * 7) * 2, rot: ba0 ? f * 0.2 : 0, fi: frameAt(t, 16, 4), tint: ba0 ? '#ff8a2a' : null }
+          : { dy: Math.sin(t * 7) * 2, rot: ba0 ? f * 0.2 : 0, sx: 1 + 0.04 * bf0, sy: 1 - 0.04 * bf0, ay: 0, tint: ba0 ? '#ff8a2a' : null });
         if (ba0) { var bg0 = 0.6 + 0.4 * Math.sin(t * 30); circle(ctx, -f * 14.5, 7, 2.6 + bg0); ctx.fillStyle = 'rgba(255,70,40,0.9)'; ctx.fill(); }
         return;
       }
@@ -2101,11 +2175,16 @@
     foe(ctx, st, 40, 48, '#5fae3a', function (ctx, f, s, t, brood) {
       s = oneOf(s, ['idle', 'windup', 'whip', 'recover'], 'idle');
       if (imgOk('thorn-idle')) {
-        var tw0 = s === 'windup', twh0 = s === 'whip', tre0 = s === 'recover', tm0 = { ay: 24 };
+        var tw0 = s === 'windup', twh0 = s === 'whip', tre0 = s === 'recover', tm0 = { ay: 24 }, tk0 = 'thorn-idle';
+        // 序列圖 thorn-whip 4 格: 0 預備(花瓣收攏、莖拉回)、1 花瓣彈開、2 莖橫甩到底、3 收回; 其餘時候 = 待機圖
+        if (imgOk('thorn-whip') && (tw0 || twh0 || (tre0 && stT < 0.3))) {
+          tk0 = 'thorn-whip';
+          tm0.fi = tw0 ? 0 : (twh0 ? (stT < 0.1 ? 1 : 2) : 3);
+        } else if (imgOk('thorn-attack') && (tw0 || twh0)) tk0 = 'thorn-attack';
         if (s === 'idle') tm0.rot = Math.sin(t * 2) * 0.04;
-        else if (tw0) tm0.sy = 0.94 + 0.04 * Math.sin(t * 30);
-        else if (tre0) tm0.sy = 0.94;
-        spr(ctx, (tw0 || twh0) ? 'thorn-attack' : 'thorn-idle', f, tm0);
+        else if (tw0 && tk0 !== 'thorn-whip') tm0.sy = 0.94 + 0.04 * Math.sin(t * 30);
+        else if (tre0 && tk0 !== 'thorn-whip') tm0.sy = 0.94;
+        spr(ctx, tk0, f, tm0);
         if (twh0 && imgOk('thorn-vine')) {
           var pr0 = eOut(stT / 0.3), tip0 = 20 + 137 * pr0;
           pic(ctx, 'thorn-vine', f > 0 ? 2 : -2 - tip0, 4, tip0, 16, f < 0);
@@ -2140,16 +2219,20 @@
   }
 
   function drawRam(ctx, st) {
-    foe(ctx, st, 44, 36, '#d8dde6', function (ctx, f, s, t, brood) {
+    foe(ctx, st, 44, 36, '#d8dde6', function (ctx, f, s, t, brood, st2) {
       s = oneOf(s, ['walk', 'windup', 'butt', 'stagger', 'flung'], 'walk');
       if (imgOk('ram-walk')) {
-        var rw0 = s === 'windup', rb0 = s === 'butt', rm0 = {};
+        var rw0 = s === 'windup', rb0 = s === 'butt', rm0 = {}, rk0 = rb0 ? 'ram-butt' : 'ram-walk';
+        var rdur0 = num(obj(st2).stateDur, 0), rq0 = rdur0 > 0 ? clamp(num(obj(st2).stateT, 0) / rdur0, 0, 1) : frameAt(t, 4, 2) * 0.6;
         shadowE(ctx, 16, 19);
-        if (s === 'walk') { rm0.rot = f * Math.sin(t * 9) * 0.04; rm0.dy = -Math.abs(Math.sin(t * 9)) * 1.5; }
+        // 序列圖: 走路 6 格、頂撞 4 格; 預備 = ram-windup-stagger 第 0~1 格(前蹄刨地 → 身體後拉), 踉蹌 = 第 2~3 格
+        if (s === 'walk') rm0.fi = frameAt(t, 9, 6);
+        else if (rw0 && imgOk('ram-windup-stagger')) { rk0 = 'ram-windup-stagger'; rm0.fi = rq0 < 0.5 ? 0 : 1; rm0.dx = Math.sin(t * 50) * 0.6; }
         else if (rw0) { rm0.sy = 0.88; rm0.sx = 1.05; rm0.dx = Math.sin(t * 50); }
-        else if (rb0) rm0.rot = f * 0.08;
+        else if (rb0) rm0.fi = frameAt(t, 14, 4);
+        else if (s === 'stagger' && imgOk('ram-windup-stagger')) { rk0 = 'ram-windup-stagger'; rm0.fi = 2 + frameAt(t, 6, 2); }
         else if (s === 'stagger') rm0.rot = Math.sin(t * 14) * 0.08;
-        spr(ctx, rb0 ? 'ram-butt' : 'ram-walk', f, rm0);
+        spr(ctx, rk0, f, rm0);
         if (rw0) dustPuffs(ctx, f, 15);
         if (rb0) speedLines(ctx, -f, 8, [-8, 0, 8], 12, 'rgba(255,255,255,0.7)');
         if (s === 'stagger') stunStars(ctx, -18, t, 3);
@@ -2184,8 +2267,9 @@
           ctx.save(); ctx.rotate(ang); ctx.scale(hk0, Math.cos(ang) < -1e-6 ? -hk0 : hk0);
           spr(ctx, 'hawk-dive', 1, {}); ctx.restore();
         } else {
-          var hh0 = s === 'hover', hf0 = hh0 ? 1 : Math.sin(t * 9) * 0.5 + 0.5;
-          spr(ctx, 'hawk-fly', f, { dy: Math.sin(t * 4) * 2, sy: hh0 ? 1.06 : 0.9 + 0.12 * hf0, ay: 0 });
+          // 序列圖: 振翅 6 格(12 格/秒, 第 0 格 = 翅膀全舉); 懸停預備停在第 0 格
+          var hh0 = s === 'hover';
+          spr(ctx, 'hawk-fly', f, { dy: Math.sin(t * 4) * 2, fi: hh0 ? 0 : frameAt(t, 12, 6) });
         }
         return;
       }
@@ -2215,10 +2299,16 @@
   }
 
   function drawLizard(ctx, st) {
-    foe(ctx, st, 36, 24, '#d89a58', function (ctx, f, s, t, brood) {
+    foe(ctx, st, 36, 24, '#d89a58', function (ctx, f, s, t, brood, st2) {
       s = oneOf(s, ['crawl', 'windup', 'throw'], 'crawl');
       if (imgOk('lizard-crawl')) {
-        spr(ctx, s === 'crawl' ? 'lizard-crawl' : 'lizard-throw', f, { dx: s === 'crawl' ? Math.sin(t * 10) * 0.8 : 0, sy: s === 'windup' ? 0.9 : 1, ay: -12 });
+        // 序列圖: 爬行 4 格(8 格/秒); 丟石 4 格 = 0 拿石尾巴拉回、1 揮臂、2 放手、3 尾巴彈回
+        //   預備(windup)播 0 → 1(前 65% 第 0 格), 丟(throw, 0.2 秒)播 2 → 3
+        var lq0 = obj(st2), ld0 = num(lq0.stateDur, 0), lp0 = ld0 > 0 ? clamp(num(lq0.stateT, 0) / ld0, 0, 1) : frameAt(t, 3, 2) * 0.8, lfi = 0;
+        if (s === 'crawl') lfi = frameAt(t, 8, 4);
+        else if (s === 'windup') lfi = lp0 < 0.65 ? 0 : 1;
+        else lfi = num(lq0.stateT, 0) < 0.1 ? 2 : 3;
+        spr(ctx, s === 'crawl' ? 'lizard-crawl' : 'lizard-throw', f, { fi: lfi });
         return;
       }
       var w = s === 'windup', th = s === 'throw', lg = s === 'crawl' ? Math.sin(t * 10) * 2 : 0;
@@ -2258,9 +2348,12 @@
       if (imgOk('shieldman')) {
         var sb0 = s === 'block', sm0 = {};
         shadowE(ctx, 18, 13);
-        if (s === 'walk') { sm0.dy = -Math.abs(Math.sin(t * 8)) * 1.2; sm0.rot = f * Math.sin(t * 8) * 0.03; }
+        // 有盾: 序列圖 shieldman-walk 4 格(7 格/秒; 格擋停第 0 格); 盾破: 單張 shieldman-broken + 小幅上下晃
+        var smk0 = 'shieldman-broken';
+        if (hasShield) { smk0 = imgOk('shieldman-walk') ? 'shieldman-walk' : 'shieldman'; if (smk0 === 'shieldman-walk') sm0.fi = s === 'walk' ? frameAt(t, 7, 4) : 0; }
+        if (s === 'walk' && (!hasShield || smk0 !== 'shieldman-walk')) { sm0.dy = -Math.abs(Math.sin(t * 8)) * 1.2; sm0.rot = f * Math.sin(t * 8) * 0.03; }
         if (sb0) sm0.dx = -f * 2;
-        spr(ctx, hasShield ? 'shieldman' : 'shieldman-broken', f, sm0);
+        spr(ctx, smk0, f, sm0);
         if (sb0 && hasShield) { ctx.strokeStyle = PAL.select; ctx.lineWidth = 2; for (var si0 = 0; si0 < 3; si0++) { var sy0 = -8 + si0 * 8; ctx.beginPath(); ctx.moveTo(f * 13, sy0); ctx.lineTo(f * 16, sy0 - 3); ctx.stroke(); } }
         if (bT < bDur) shieldShards(ctx, f, bT / bDur);
         return;
@@ -2305,7 +2398,9 @@
         ctx.save();
         if (bfu0) { var bk0 = 1 + 0.15 * bq0; ctx.scale(bk0, bk0); circle(ctx, 0, 0, 14); ctx.fillStyle = 'rgba(255,120,60,' + (0.2 + 0.3 * bq0).toFixed(3) + ')'; ctx.fill(); }
         shadowE(ctx, 10, 13);
-        spr(ctx, 'beetle', f, { dy: s === 'crawl' ? -Math.abs(Math.sin(t * 14)) : 0, tint: bbl0 ? 'white' : null });
+        // 序列圖 beetle-crawl 4 格(10 格/秒, 引信火花每格不同); 引信膨脹與白閃仍由程式
+        if (imgOk('beetle-crawl')) spr(ctx, 'beetle-crawl', f, { fi: frameAt(t, 10, 4), tint: bbl0 ? 'white' : null });
+        else spr(ctx, 'beetle', f, { dy: s === 'crawl' ? -Math.abs(Math.sin(t * 14)) : 0, tint: bbl0 ? 'white' : null });
         ctx.restore();
         return;
       }
@@ -2330,6 +2425,7 @@
   function drawBat(ctx, st) {
     foe(ctx, st, 24, 20, '#7a6a9a', function (ctx, f, s, t, brood) {
       var up = Math.sin(t * 16) > 0, wy = up ? -5 : 2;
+      if (imgOk('bat-flap')) { spr(ctx, 'bat-flap', f, { dy: Math.sin(t * 5) * 1.5, fi: frameAt(t, 14, 4) }); return; } // 序列圖 4 格(14 格/秒)
       if (imgOk('bat')) { spr(ctx, 'bat', f, { dy: Math.sin(t * 5) * 1.5, sy: up ? 1.08 : 0.92, ay: 0 }); return; }
       ctx.scale(0.88, 0.88);
       blob(ctx, -7, wy * 0.5, 6, 3, '#7a6a9a', '#3a2a50', up ? 0.6 : -0.2);
@@ -2359,10 +2455,12 @@
         if (imgOk('brood-forest')) {
           var fw0 = s === 'windup', fc0 = s === 'charge', fs0 = s === 'stun', fm0 = {};
           shadowE(ctx, 26, 28);
-          if (s === 'walk') { fm0.dy = -Math.abs(Math.sin(t * 7)) * 1.5; fm0.rot = f * Math.sin(t * 7) * 0.025; }
+          // 序列圖: 巡邏 4 格(6 格/秒)、衝撞 4 格(14 格/秒); 預備停在巡邏第 0 格再壓扁; 暈眩單張
+          var fk0 = fc0 ? 'brood-forest-charge' : (fs0 ? 'brood-forest-stun' : (imgOk('brood-forest-walk') ? 'brood-forest-walk' : 'brood-forest'));
+          if (s === 'walk') { if (fk0 === 'brood-forest-walk') fm0.fi = frameAt(t, 6, 4); else { fm0.dy = -Math.abs(Math.sin(t * 7)) * 1.5; fm0.rot = f * Math.sin(t * 7) * 0.025; } }
           else if (fw0) { fm0.sy = 0.88; fm0.sx = 1.05; fm0.dx = Math.sin(t * 50) * 1.2; }
-          else if (fc0) fm0.rot = f * 0.05;
-          spr(ctx, fc0 ? 'brood-forest-charge' : (fs0 ? 'brood-forest-stun' : 'brood-forest'), f, fm0);
+          else if (fc0) fm0.fi = frameAt(t, 14, 4);
+          spr(ctx, fk0, f, fm0);
           if (fw0) dustPuffs(ctx, f, 22);
           if (fc0) speedLines(ctx, -f, 8, [-10, 0, 10], 14, 'rgba(255,255,255,0.7)');
           if (fs0) { weakGlow(ctx, -f * 6, -4, 9, 6, t); stunStars(ctx, -28, t, 4); }
@@ -2389,10 +2487,14 @@
         if (imgOk('brood-cliff')) {
           var cw0 = s === 'windup', cs0 = s === 'spit', cp0 = s === 'pant', cm0 = {};
           shadowE(ctx, 26, 28);
-          if (s === 'walk') { cm0.dy = -Math.abs(Math.sin(t * 7)) * 1.5; cm0.rot = f * Math.sin(t * 7) * 0.02; }
+          // 序列圖: 巡邏 4 格(5 格/秒); 噴石 4 格 = 預備(0.7 秒)播 0 → 1 立起張嘴、噴石播 2(張嘴噴砂)→ 3(落回); 喘氣單張
+          var ck0 = 'brood-cliff', haveSpit = imgOk('brood-cliff-spit');
+          if (s === 'walk') { if (imgOk('brood-cliff-walk')) { ck0 = 'brood-cliff-walk'; cm0.fi = frameAt(t, 5, 4); } else { cm0.dy = -Math.abs(Math.sin(t * 7)) * 1.5; cm0.rot = f * Math.sin(t * 7) * 0.02; } }
+          else if (cw0 && haveSpit) { ck0 = 'brood-cliff-spit'; cm0.fi = sp < 0.5 ? 0 : 1; }
           else if (cw0) cm0.rot = -f * 0.12 * sm(sp);
-          else if (cp0) cm0.sy = 1 + 0.02 * Math.sin(t * 12);
-          spr(ctx, cs0 ? 'brood-cliff-spit' : (cp0 ? 'brood-cliff-pant' : 'brood-cliff'), f, cm0);
+          else if (cs0 && haveSpit) { ck0 = 'brood-cliff-spit'; cm0.fi = sp < 0.4 ? 2 : 3; }
+          else if (cp0) { ck0 = 'brood-cliff-pant'; cm0.sy = 1 + 0.02 * Math.sin(t * 12); }
+          spr(ctx, ck0, f, cm0);
           if (cp0) { weakGlow(ctx, f * 8, 8, 9, 5, t); stunStars(ctx, -28, t, 4); }
           return;
         }
@@ -2421,7 +2523,9 @@
           }
           var md0 = s === 'burrow' ? sp * 56 : (s === 'erupt' ? (1 - eOut(sp)) * 56 : 0);
           ctx.save(); ctx.beginPath(); ctx.rect(-60, -80, 120, 108); ctx.clip();
-          spr(ctx, s === 'erupt' ? 'brood-mine-erupt' : (s === 'stuck' ? 'brood-mine-stuck' : 'brood-mine'), f, { dy: md0 - (s === 'walk' ? Math.abs(Math.sin(t * 10)) * 1.5 : 0), rot: s === 'walk' ? f * Math.sin(t * 10) * 0.02 : 0 });
+          // 序列圖: 巡邏 4 格(8 格/秒, 鑽頭螺紋每格轉); 其餘狀態(鑽入 / 竄出 / 卡地)照舊單張 + 位移
+          if (s === 'walk' && imgOk('brood-mine-walk')) spr(ctx, 'brood-mine-walk', f, { fi: frameAt(t, 8, 4) });
+          else spr(ctx, s === 'erupt' ? 'brood-mine-erupt' : (s === 'stuck' ? 'brood-mine-stuck' : 'brood-mine'), f, { dy: md0 - (s === 'walk' ? Math.abs(Math.sin(t * 10)) * 1.5 : 0), rot: s === 'walk' ? f * Math.sin(t * 10) * 0.02 : 0 });
           ctx.restore();
           if (s === 'erupt' || s === 'burrow') { ctx.fillStyle = '#6a5442'; for (var n3 = 0; n3 < 5; n3++) { var a3 = -Math.PI * (0.15 + n3 * 0.17), dd3 = 8 + 12 * sp; circle(ctx, Math.cos(a3) * dd3 * 1.2, 24 + Math.sin(a3) * dd3, 3); ctx.fill(); } }
           if (s === 'stuck') { weakGlow(ctx, -f * 4, -2, 10, 6, t); stunStars(ctx, -28, t, 4); }

@@ -1099,7 +1099,7 @@ function stepPlayer() {
       var best = null, bd = 260.01;
       R.mons.forEach(function (m) { if (m.alive && m.state !== 'under') { var d2 = Math.hypot(m.x - p.x, m.y - p.y); if (d2 < bd) { bd = d2; best = { x: m.x, y: m.y }; } } });
       if (R.boss) { var wb = bossWeakBox(); if (wb) { var d3 = Math.hypot(wb.x - p.x, wb.y - p.y); if (d3 < bd) { bd = d3; best = { x: wb.x, y: wb.y }; } } }
-      if (best) { p.autoCd = 0.6; fireArrow(Math.atan2(best.y - p.y, best.x - p.x), ++R.atkId); snd('arrow'); }
+      if (best) { p.autoCd = 0.6; fireArrow(Math.atan2(best.y - p.y, best.x - p.x), ++R.atkId); snd('arrow'); setAct('throw', 0.24); } // 射擊動作 0.24 秒(只影響姿勢圖: 美術把獵人的 throw 當射箭序列)
       else p.autoCd = 0;
     }
   }
@@ -2366,7 +2366,8 @@ function drawSites(c, L, rep, buildFn) {
   });
 }
 function drawMon(c, m) {
-  var s = { x: m.x, y: m.y, facing: m.f, state: m.st, flingDir: m.fd, hit: m.hit, brood: !!m.brood, t: m.t };
+  // stateT / stateDur: 序列圖依「這個狀態播了多久」選格(岩角羊預備、落石蜥丟石等); 沒用到的怪物美術不讀
+  var s = { x: m.x, y: m.y, facing: m.f, state: m.st, flingDir: m.fd, hit: m.hit, brood: !!m.brood, t: m.t, stateT: m.stT, stateDur: m.stD };
   switch (m.k) {
     case 'boar': Art.drawBoar(c, s); break;
     case 'frog': delete s.t; Art.drawFrog(c, s); break;
